@@ -17,7 +17,7 @@ from agents.models import AgentJob
 class Command(BaseCommand):
     help = (
         "Poll AgentJob queue and execute jobs "
-        "(echo, site_auditor, architect, backend_builder)."
+        "(echo, site_auditor, architect, backend_builder, frontend_builder)."
     )
 
     def __init__(self, *args, **kwargs):
@@ -115,6 +115,14 @@ class Command(BaseCommand):
                     thread_id=str(job.id),
                     job_id=str(job.id),
                 )
+            elif job.agent_name == "frontend_builder":
+                from agents.graphs.frontend_builder import run_frontend_builder
+
+                result = run_frontend_builder(
+                    job.command,
+                    thread_id=str(job.id),
+                    job_id=str(job.id),
+                )
             else:
                 raise NotImplementedError("agent not implemented yet")
 
@@ -144,9 +152,12 @@ class Command(BaseCommand):
             err = str(exc) or traceback.format_exc(limit=5)
             if isinstance(exc, NotImplementedError):
                 err = "agent not implemented yet"
-            # BackendBuilder raises JSON result on failure — store in result too
+            # Write agents raise JSON result on failure — store in result too
             result_json = None
-            if job.agent_name == "backend_builder" and err.strip().startswith("{"):
+            if job.agent_name in (
+                "backend_builder",
+                "frontend_builder",
+            ) and err.strip().startswith("{"):
                 result_json = err[:8000]
                 try:
                     import json as _json
