@@ -1,7 +1,10 @@
+import subprocess
+import time
+
 from django.conf import settings
 from django.contrib import messages
 from django.core.mail import send_mail
-from django.http import Http404
+from django.http import Http404, JsonResponse
 from django.shortcuts import redirect, render
 from django.views.decorators.http import require_GET, require_http_methods
 
@@ -14,6 +17,26 @@ def _published_posts():
 
 def _published_fragments():
     return Fragment.objects.filter(is_published=True)
+
+
+@require_GET
+def ping(request):
+    try:
+        git_sha = (
+            subprocess.check_output(
+                ["git", "rev-parse", "--short", "HEAD"], stderr=subprocess.DEVNULL
+            )
+            .decode("utf-8")
+            .strip()
+        )
+    except Exception:
+        git_sha = ""
+    return JsonResponse(
+        {
+            "pong": git_sha,
+            "ts": int(time.time()),
+        }
+    )
 
 
 @require_GET
