@@ -17,7 +17,8 @@ from agents.models import AgentJob
 class Command(BaseCommand):
     help = (
         "Poll AgentJob queue and execute jobs "
-        "(echo, site_auditor, architect, backend_builder, frontend_builder)."
+        "(echo, site_auditor, architect, backend_builder, "
+        "frontend_builder, orchestrator)."
     )
 
     def __init__(self, *args, **kwargs):
@@ -123,12 +124,23 @@ class Command(BaseCommand):
                     thread_id=str(job.id),
                     job_id=str(job.id),
                 )
+            elif job.agent_name == "orchestrator":
+                from agents.graphs.orchestrator import run_orchestrator
+
+                result, orch_status = run_orchestrator(
+                    job.command,
+                    thread_id=str(job.id),
+                    job_id=str(job.id),
+                )
             else:
                 raise NotImplementedError("agent not implemented yet")
 
             finished = datetime.now(timezone.utc)
             duration_ms = int((time.perf_counter() - started) * 1000)
-            job.status = AgentJob.Status.SUCCEEDED
+            if job.agent_name == "orchestrator":
+                job.status = orch_status or AgentJob.Status.SUCCEEDED
+            else:
+                job.status = AgentJob.Status.SUCCEEDED
             job.result = result
             job.error = None
             job.finished_at = finished
@@ -143,7 +155,7 @@ class Command(BaseCommand):
                 ]
             )
             self.stdout.write(
-                f"job {job.id} SUCCEEDED duration_ms={duration_ms}"
+                f"job {job.id} {job.status} duration_ms={duration_ms}"
             )
             self.stdout.flush()
         except Exception as exc:
@@ -152,18 +164,23 @@ class Command(BaseCommand):
             err = str(exc) or traceback.format_exc(limit=5)
             if isinstance(exc, NotImplementedError):
                 err = "agent not implemented yet"
-            # Write agents raise JSON result on failure — store in result too
+            # Write / orchestrator agents raise JSON result on failure — store too
             result_json = None
             if job.agent_name in (
                 "backend_builder",
                 "frontend_builder",
+                "orchestrator",
             ) and err.strip().startswith("{"):
                 result_json = err[:8000]
                 try:
                     import json as _json
 
                     parsed = _json.loads(err)
-                    err = str(parsed.get("reason") or err)[:8000]
+                    err = str(
+                        parsed.get("reason")
+                        or parsed.get("error")
+                        or err
+                    )[:8000]
                 except Exception:
                     pass
             job.status = AgentJob.Status.FAILED

@@ -7,6 +7,7 @@ class AgentJob(models.Model):
     class Status(models.TextChoices):
         PENDING = "PENDING", "Pending"
         RUNNING = "RUNNING", "Running"
+        PLANNED = "PLANNED", "Planned"
         SUCCEEDED = "SUCCEEDED", "Succeeded"
         FAILED = "FAILED", "Failed"
         CANCELLED = "CANCELLED", "Cancelled"
@@ -15,6 +16,7 @@ class AgentJob(models.Model):
         CLI = "cli", "CLI"
         TELEGRAM = "telegram", "Telegram"
         ADMIN = "admin", "Admin"
+        ORCHESTRATOR = "orchestrator", "Orchestrator"
 
     id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
     agent_name = models.CharField(max_length=64, db_index=True)
@@ -31,6 +33,13 @@ class AgentJob(models.Model):
         max_length=16,
         choices=CreatedBy.choices,
         default=CreatedBy.CLI,
+    )
+    parent_job = models.ForeignKey(
+        "self",
+        null=True,
+        blank=True,
+        on_delete=models.CASCADE,
+        related_name="child_jobs",
     )
     created_at = models.DateTimeField(auto_now_add=True)
     started_at = models.DateTimeField(null=True, blank=True)
