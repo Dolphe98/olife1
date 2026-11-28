@@ -26,6 +26,11 @@ def ping(request):
 
 
 @require_GET
+def pong(request):
+    return JsonResponse({"pong": "ok"})
+
+
+@require_GET
 def home(request):
     return render(
         request,
