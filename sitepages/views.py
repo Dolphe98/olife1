@@ -1,4 +1,7 @@
+import json
+import math
 import os
+import re
 import time
 
 from django.conf import settings
@@ -23,6 +26,35 @@ def _published_fragments():
 def ping(request):
     sha = os.environ.get("RAILWAY_GIT_COMMIT_SHA", "dev")[:7]
     return JsonResponse({"pong": sha, "ts": int(time.time())})
+
+
+@require_http_methods(["GET", "POST"])
+def reading_time(request):
+    text = request.GET.get("text") or request.GET.get("content") or ""
+    post_id = request.GET.get("post_id") or request.GET.get("pk")
+
+    if not text and request.method == "POST":
+        text = request.POST.get("text") or request.POST.get("content") or ""
+        post_id = post_id or request.POST.get("post_id") or request.POST.get("pk")
+        if not text and request.content_type == "application/json" and request.body:
+            try:
+                data = json.loads(request.body)
+                text = data.get("text") or data.get("content") or ""
+                post_id = post_id or data.get("post_id") or data.get("pk")
+            except (json.JSONDecodeError, ValueError):
+                pass
+
+    if not text and post_id:
+        try:
+            post = Post.objects.get(pk=post_id)
+            text = post.content_html or post.excerpt or ""
+        except (Post.DoesNotExist, ValueError):
+            text = ""
+
+    clean_text = re.sub(r"<[^>]+>", " ", text)
+    words = len(clean_text.split())
+    minutes = math.ceil(words / 200) if words > 0 else 0
+    return JsonResponse({"minutes": minutes})
 
 
 @require_GET
