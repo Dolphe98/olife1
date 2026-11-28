@@ -26,6 +26,11 @@ def ping(request):
 
 
 @require_GET
+def status_view(request):
+    return JsonResponse({"status": "ok", "agents": "live"})
+
+
+@require_GET
 def home(request):
     return render(
         request,
