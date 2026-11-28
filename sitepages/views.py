@@ -1,4 +1,4 @@
-import subprocess
+import os
 import time
 
 from django.conf import settings
@@ -21,22 +21,8 @@ def _published_fragments():
 
 @require_GET
 def ping(request):
-    try:
-        git_sha = (
-            subprocess.check_output(
-                ["git", "rev-parse", "--short", "HEAD"], stderr=subprocess.DEVNULL
-            )
-            .decode("utf-8")
-            .strip()
-        )
-    except Exception:
-        git_sha = ""
-    return JsonResponse(
-        {
-            "pong": git_sha,
-            "ts": int(time.time()),
-        }
-    )
+    sha = os.environ.get("RAILWAY_GIT_COMMIT_SHA", "dev")[:7]
+    return JsonResponse({"pong": sha, "ts": int(time.time())})
 
 
 @require_GET

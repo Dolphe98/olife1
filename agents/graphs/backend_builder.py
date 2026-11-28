@@ -147,33 +147,20 @@ def _call_gemini_rest(
     *,
     json_mode: bool = False,
 ) -> str:
-    _ensure_ssl_certs()
-    url = (
-        f"https://generativelanguage.googleapis.com/v1beta/models/"
-        f"{model_name}:generateContent?key={api_key}"
-    )
-    gen_cfg: dict[str, Any] = {"temperature": 0.2}
-    if json_mode:
-        gen_cfg["responseMimeType"] = "application/json"
-    with httpx.Client(timeout=120.0) as client:
-        resp = client.post(
-            url,
-            json={
-                "contents": [{"parts": [{"text": prompt}]}],
-                "generationConfig": gen_cfg,
-            },
-        )
-        if resp.status_code >= 400:
-            raise RuntimeError(f"Gemini HTTP {resp.status_code}: {resp.text[:500]}")
-        data = resp.json()
+    from agents.lib.llm import GeminiError, call_gemini
+
+    if api_key:
+        os.environ.setdefault("GEMINI_API_KEY", api_key)
     try:
-        text = data["candidates"][0]["content"]["parts"][0]["text"]
-    except (KeyError, IndexError, TypeError) as exc:
-        raise RuntimeError(f"Unexpected Gemini response: {data!r}"[:500]) from exc
-    text = (text or "").strip()
-    if not text:
-        raise RuntimeError("Gemini returned an empty response")
-    return text
+        return call_gemini(
+            prompt,
+            model=model_name,
+            temperature=0.2,
+            expect_json=json_mode,
+            timeout=120.0,
+        )
+    except GeminiError as exc:
+        raise RuntimeError(str(exc)) from exc
 
 
 def _extract_json(text: str) -> dict[str, Any]:
