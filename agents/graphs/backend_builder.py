@@ -140,18 +140,27 @@ def _read_file_text(root: Path, rel: str) -> str:
     return path.read_text(encoding="utf-8")
 
 
-def _call_gemini_rest(prompt: str, model_name: str, api_key: str) -> str:
+def _call_gemini_rest(
+    prompt: str,
+    model_name: str,
+    api_key: str,
+    *,
+    json_mode: bool = False,
+) -> str:
     _ensure_ssl_certs()
     url = (
         f"https://generativelanguage.googleapis.com/v1beta/models/"
         f"{model_name}:generateContent?key={api_key}"
     )
+    gen_cfg: dict[str, Any] = {"temperature": 0.2}
+    if json_mode:
+        gen_cfg["responseMimeType"] = "application/json"
     with httpx.Client(timeout=120.0) as client:
         resp = client.post(
             url,
             json={
                 "contents": [{"parts": [{"text": prompt}]}],
-                "generationConfig": {"temperature": 0.2},
+                "generationConfig": gen_cfg,
             },
         )
         if resp.status_code >= 400:
@@ -176,15 +185,48 @@ def _extract_json(text: str) -> dict[str, Any]:
         data = json.loads(text)
         if isinstance(data, dict):
             return data
-    except json.JSONDecodeError:
-        pass
-    match = re.search(r"\{[\s\S]*\}", text)
-    if not match:
-        raise RuntimeError("LLM plan did not contain JSON object")
-    data = json.loads(match.group(0))
-    if not isinstance(data, dict):
-        raise RuntimeError("LLM plan JSON is not an object")
-    return data
+    except json.JSONDecodeError as first_err:
+        # Prefer first complete object via raw_decode
+        try:
+            data, _ = json.JSONDecoder().raw_decode(text[text.find("{") :])
+            if isinstance(data, dict):
+                return data
+        except Exception:
+            pass
+        match = re.search(r"\{[\s\S]*\}", text)
+        if not match:
+            raise RuntimeError(
+                f"LLM plan did not contain JSON object: {first_err}"
+            ) from first_err
+        try:
+            data = json.loads(match.group(0))
+        except json.JSONDecodeError as exc:
+            snippet = match.group(0)[max(0, exc.pos - 80) : exc.pos + 80]
+            raise RuntimeError(
+                f"LLM plan JSON parse failed at pos {exc.pos}: {exc.msg}; "
+                f"near: {snippet!r}"
+            ) from exc
+        if not isinstance(data, dict):
+            raise RuntimeError("LLM plan JSON is not an object")
+        return data
+    raise RuntimeError("LLM plan JSON is not an object")
+
+
+def _normalize_plan_files(files: list[Any]) -> list[dict[str, Any]]:
+    """Accept content string or lines[] array from the LLM."""
+    out: list[dict[str, Any]] = []
+    for item in files or []:
+        if not isinstance(item, dict):
+            continue
+        entry = dict(item)
+        if not isinstance(entry.get("content"), str) and isinstance(
+            entry.get("lines"), list
+        ):
+            entry["content"] = "\n".join(str(x) for x in entry["lines"])
+            if entry["content"] and not entry["content"].endswith("\n"):
+                entry["content"] += "\n"
+        out.append(entry)
+    return out
 
 
 def _github_token() -> str:
@@ -396,9 +438,11 @@ def plan(state: BackendBuilderState) -> BackendBuilderState:
 
     prompt = (
         "You are BackendBuilder for the olife1 Django monorepo.\n"
-        "Produce a JSON plan ONLY (no markdown prose outside JSON) with shape:\n"
+        "Return ONE JSON object (no markdown) with shape:\n"
         '{"files":[{"path":"relative/path.py","action":"create|modify",'
-        '"content":"<FULL file contents>"}],"summary":"<short>"}\n'
+        '"lines":["line1","line2", "..."]}],"summary":"<short>"}\n'
+        "Prefer `lines` (array of full file lines, no trailing newlines in "
+        "each element) over a single `content` string — avoids JSON escapes.\n"
         "OR on refusal:\n"
         '{"error":"<reason>","files":[]}\n\n'
         "HARD RULES:\n"
@@ -408,15 +452,29 @@ def plan(state: BackendBuilderState) -> BackendBuilderState:
         "(not templates/, static/).\n"
         "- Do NOT create migration files. If models change would need "
         "makemigrations, return error explaining that.\n"
-        "- Max 10 files. Prefer minimal diffs. Provide FULL file content "
+        "- Max 10 files. Prefer minimal diffs. Provide FULL file "
         "for every create/modify.\n"
         "- Never touch main/prod. Base branch is staging.\n\n"
         f"TASK:\n{command}\n\n"
         "CURRENT REPO CONTEXT (may be truncated elsewhere; use these):\n"
         + "\n\n".join(context_blobs)
     )
-    raw = _call_gemini_rest(prompt, model_name.strip(), api_key)
-    data = _extract_json(raw)
+    raw = _call_gemini_rest(
+        prompt, model_name.strip(), api_key, json_mode=True
+    )
+    try:
+        data = _extract_json(raw)
+    except RuntimeError as parse_err:
+        # One repair pass — still REST/httpx only
+        repair = _call_gemini_rest(
+            "Fix this into valid JSON only (same schema: files[].path, "
+            "action, lines[] or content, summary). No markdown.\n\n"
+            f"PARSE_ERROR: {parse_err}\n\nBROKEN:\n{raw[:12000]}",
+            model_name.strip(),
+            api_key,
+            json_mode=True,
+        )
+        data = _extract_json(repair)
     if data.get("error"):
         return {
             "plan": {
@@ -425,7 +483,7 @@ def plan(state: BackendBuilderState) -> BackendBuilderState:
                 "error": str(data["error"]),
             }
         }
-    files = data.get("files") or []
+    files = _normalize_plan_files(data.get("files") or [])
     summary = str(data.get("summary") or "").strip()
     return {"plan": {"files": files, "summary": summary, "error": None}}
 
