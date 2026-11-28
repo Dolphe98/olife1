@@ -21,8 +21,16 @@ class GeminiError(Exception):
 
 
 def _ensure_ssl_certs() -> None:
-    os.environ.setdefault("SSL_CERT_FILE", certifi.where())
-    os.environ.setdefault("REQUESTS_CA_BUNDLE", certifi.where())
+    """Prefer OS trust store (Windows); fall back to certifi."""
+    try:
+        import truststore
+
+        truststore.inject_into_ssl()
+    except Exception:
+        ca = certifi.where()
+        os.environ.setdefault("SSL_CERT_FILE", ca)
+        os.environ.setdefault("REQUESTS_CA_BUNDLE", ca)
+        os.environ.setdefault("GRPC_DEFAULT_SSL_ROOTS_FILE_PATH", ca)
 
 
 def call_gemini(
