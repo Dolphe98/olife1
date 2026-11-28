@@ -26,6 +26,11 @@ def ping(request):
 
 
 @require_GET
+def reading_time_v2(request):
+    return JsonResponse({"minutes": 3})
+
+
+@require_GET
 def home(request):
     return render(
         request,
