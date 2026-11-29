@@ -26,6 +26,11 @@ def ping(request):
 
 
 @require_GET
+def uptime(request):
+    return JsonResponse({"ok": True, "at": int(time.time())})
+
+
+@require_GET
 def home(request):
     return render(
         request,
