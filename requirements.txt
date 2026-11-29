@@ -20,3 +20,4 @@ httpx==0.28.1
 # 0.18.x keeps protobuf compatible with google-generativeai 0.8.6
 google-analytics-data==0.18.15
 cryptography==50.0.2
+python-telegram-bot==21.10
