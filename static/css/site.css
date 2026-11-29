@@ -355,6 +355,31 @@ img {
   background: rgba(214, 69, 69, 0.12);
 }
 
+.crm-traffic-totals { margin-bottom: 1rem; }
+.crm-sparkline-wrap {
+  color: var(--accent);
+  margin: 0.5rem 0 1.25rem;
+}
+.crm-sparkline { display: block; max-width: 100%; }
+.crm-traffic-tables {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr));
+  gap: 1.25rem;
+}
+.crm-subhead {
+  margin: 0 0 0.5rem;
+  font-family: var(--font-ui);
+  font-size: 0.85rem;
+  color: var(--text-primary);
+  font-weight: 600;
+}
+.crm-ga4-unavailable {
+  color: var(--text-muted);
+  font-family: var(--font-ui);
+  font-size: 0.9rem;
+  margin: 0.25rem 0 1rem;
+}
+
 .container {
   width: 100%;
   max-width: var(--max);

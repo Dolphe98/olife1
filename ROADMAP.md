@@ -71,10 +71,14 @@ No production code until owner replies **`APPROVE BUILD`**.
 
 **Acceptance**
 
-- [ ] Staff user sees GA4 widgets (or clear empty state)
-- [ ] Pipeline + last deploy visible
-- [ ] `/django-admin/` still available
-- [ ] Public site unaffected if GA4 fails
+- [x] Staff user sees GA4 widgets (or clear empty state) — Phase 4-2
+- [x] Pipeline + last deploy visible — Phase 4-1
+- [x] `/django-admin/` still available
+- [x] Public site unaffected if GA4 fails
+
+### Phase 4-3 (optional follow-up)
+
+- [ ] Failed-job rate (24h) trend KPI on CRM dashboard — see `docs/FAILURES_DIAGNOSIS.md`
 
 ---
 
