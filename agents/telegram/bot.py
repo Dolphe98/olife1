@@ -8,12 +8,14 @@ import signal
 from datetime import datetime, timezone
 from pathlib import Path
 
+from asgiref.sync import sync_to_async
 from django.conf import settings
 from telegram import Update
 from telegram.ext import Application, ContextTypes, MessageHandler, filters
 
+from agents.models import TelegramEvent
 from agents.telegram.auth import RateLimiter, allowed_id_count, is_authorized
-from agents.telegram.handlers import dispatch
+from agents.telegram.handlers import HandlerResult, dispatch
 from agents.telegram.poller import poll_once
 
 logger = logging.getLogger(__name__)
@@ -61,6 +63,39 @@ def _parse_message(text: str) -> tuple[str, str]:
     return cmd, args
 
 
+def _create_event(
+    *,
+    user_id: int,
+    username: str | None,
+    command: str,
+    status: str,
+    reply_summary: str = "",
+    job_uuid=None,
+) -> TelegramEvent:
+    return TelegramEvent.objects.create(
+        telegram_user_id=user_id,
+        telegram_username=username or None,
+        command=command,
+        status=status,
+        reply_summary=reply_summary[:2000],
+        job_uuid=job_uuid,
+    )
+
+
+def _finalize_event(
+    event_id,
+    *,
+    status: str,
+    reply_summary: str,
+    job_uuid=None,
+) -> None:
+    TelegramEvent.objects.filter(pk=event_id).update(
+        status=status,
+        reply_summary=(reply_summary or "")[:2000],
+        job_uuid=job_uuid,
+    )
+
+
 async def on_message(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
     message = update.effective_message
     user = update.effective_user
@@ -70,29 +105,98 @@ async def on_message(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None
 
     user_id = int(user.id)
     chat_id = int(chat.id)
-
-    if not is_authorized(user_id):
-        # Silent drop — do not confirm bot existence.
-        logger.info("telegram drop unauthorized user_id=%s", user_id)
-        return
-
-    if not _rate.check(user_id):
-        await message.reply_text("Slow down.")
-        return
+    username = (user.username or "")[:64] or None
 
     text = message.text or message.caption or ""
     cmd, args = _parse_message(text)
-    if not cmd:
-        await message.reply_text("Unknown command. Send /help.")
-        audit_command(user_id, "(non-command)", None)
+    cmd_line = f"{cmd} {args}".strip() if cmd else (text or "(empty)")[:80]
+
+    if not is_authorized(user_id):
+        logger.warning("telegram rejected: user=%s reason=auth", user_id)
+        await sync_to_async(_create_event, thread_sensitive=True)(
+            user_id=user_id,
+            username=username,
+            command=cmd_line,
+            status=TelegramEvent.Status.REJECTED_AUTH,
+            reply_summary="silent drop",
+        )
         return
 
-    result = dispatch(cmd, user_id, chat_id, args)
-    audit_command(
+    if not _rate.check(user_id):
+        logger.warning("telegram rejected: user=%s reason=rate", user_id)
+        await sync_to_async(_create_event, thread_sensitive=True)(
+            user_id=user_id,
+            username=username,
+            command=cmd_line,
+            status=TelegramEvent.Status.REJECTED_RATE,
+            reply_summary="Slow down.",
+        )
+        await message.reply_text("Slow down.")
+        return
+
+    logger.info("telegram received: user=%s cmd=%s", user_id, cmd_line[:80])
+
+    if not cmd:
+        event = await sync_to_async(_create_event, thread_sensitive=True)(
+            user_id=user_id,
+            username=username,
+            command=cmd_line,
+            status=TelegramEvent.Status.RECEIVED,
+        )
+        await message.reply_text("Unknown command. Send /help.")
+        await sync_to_async(_finalize_event, thread_sensitive=True)(
+            event.id,
+            status=TelegramEvent.Status.HANDLED,
+            reply_summary="Unknown command. Send /help.",
+        )
+        await sync_to_async(audit_command, thread_sensitive=True)(
+            user_id, "(non-command)", None
+        )
+        return
+
+    event = await sync_to_async(_create_event, thread_sensitive=True)(
+        user_id=user_id,
+        username=username,
+        command=cmd_line,
+        status=TelegramEvent.Status.RECEIVED,
+    )
+
+    # Single wrap point — keep handlers sync; matches poller.py pattern.
+    result: HandlerResult = await sync_to_async(dispatch, thread_sensitive=True)(
+        cmd, user_id, chat_id, args
+    )
+
+    final_status = (
+        TelegramEvent.Status.ERROR
+        if result.status_tag == "error"
+        else TelegramEvent.Status.HANDLED
+    )
+    await sync_to_async(_finalize_event, thread_sensitive=True)(
+        event.id,
+        status=final_status,
+        reply_summary=result.reply,
+        job_uuid=result.job_id,
+    )
+    await sync_to_async(audit_command, thread_sensitive=True)(
         user_id,
-        f"{cmd} {args}".strip(),
+        cmd_line,
         str(result.job_id) if result.job_id else None,
     )
+
+    if result.status_tag == "error":
+        logger.error(
+            "telegram failed: user=%s err=%s",
+            user_id,
+            (result.reply or "")[:80],
+        )
+    else:
+        logger.info(
+            "telegram handled: user=%s job=%s status=%s",
+            user_id,
+            result.job_id or "none",
+            result.status_tag,
+        )
+
     try:
         await message.reply_text(result.reply, parse_mode="Markdown")
     except Exception:  # noqa: BLE001 — Markdown entity errors → plain text

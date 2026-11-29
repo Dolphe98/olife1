@@ -64,3 +64,34 @@ class AgentJob(models.Model):
             return int(self.created_by.split(":", 1)[1])
         except (IndexError, ValueError):
             return None
+
+
+class TelegramEvent(models.Model):
+    """Persisted inbound Telegram audit trail (survives redeploys)."""
+
+    class Status(models.TextChoices):
+        RECEIVED = "RECEIVED", "Received"
+        HANDLED = "HANDLED", "Handled"
+        REJECTED_AUTH = "REJECTED_AUTH", "Rejected auth"
+        REJECTED_RATE = "REJECTED_RATE", "Rejected rate"
+        ERROR = "ERROR", "Error"
+
+    id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
+    created_at = models.DateTimeField(auto_now_add=True, db_index=True)
+    telegram_user_id = models.BigIntegerField(db_index=True)
+    telegram_username = models.CharField(max_length=64, null=True, blank=True)
+    command = models.TextField()
+    job_uuid = models.UUIDField(null=True, blank=True, db_index=True)
+    reply_summary = models.TextField(blank=True, default="")
+    status = models.CharField(
+        max_length=16,
+        choices=Status.choices,
+        default=Status.RECEIVED,
+        db_index=True,
+    )
+
+    class Meta:
+        ordering = ["-created_at"]
+
+    def __str__(self):
+        return f"{self.status} u={self.telegram_user_id} {self.command[:40]}"

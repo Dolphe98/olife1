@@ -233,6 +233,14 @@ def system_health() -> dict[str, Any]:
 
 
 def _ga4_health_check() -> dict[str, Any]:
+    creds = (os.environ.get("GOOGLE_APPLICATION_CREDENTIALS_JSON") or "").strip()
+    prop = (os.environ.get("GA4_PROPERTY_ID") or "").strip()
+    if not creds or not prop:
+        return {
+            "ok": True,
+            "state": "gray",
+            "detail": "N/A (not configured)",
+        }
     try:
         from crm import ga4
 
