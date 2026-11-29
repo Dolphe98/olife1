@@ -46,6 +46,68 @@
     </a>
   </section>
 
+  <section class="crm-panel crm-traffic" aria-label="Traffic last 28 days">
+    <div class="crm-panel-head">
+      <h2>Traffic (last 28 days)</h2>
+      <span class="crm-muted">GA4 · cached 5 min</span>
+    </div>
+    {% if ga4_available %}
+    <div class="crm-kpi-grid crm-traffic-totals">
+      <article class="crm-kpi">
+        <p class="crm-kpi-label">Sessions</p>
+        <p class="crm-kpi-value">{{ traffic_totals.sessions }}</p>
+      </article>
+      <article class="crm-kpi">
+        <p class="crm-kpi-label">Users</p>
+        <p class="crm-kpi-value">{{ traffic_totals.users }}</p>
+      </article>
+      <article class="crm-kpi">
+        <p class="crm-kpi-label">Pageviews</p>
+        <p class="crm-kpi-value">{{ traffic_totals.pageviews }}</p>
+      </article>
+    </div>
+    <div class="crm-sparkline-wrap">
+      {{ sparkline_svg|safe }}
+      <p class="crm-muted">Sessions by day</p>
+    </div>
+    <div class="crm-traffic-tables">
+      <div>
+        <h3 class="crm-subhead">Top pages</h3>
+        <div class="crm-table-wrap">
+          <table class="crm-table">
+            <thead><tr><th>Path</th><th>Pageviews</th></tr></thead>
+            <tbody>
+              {% for p in top_pages %}
+              <tr><td class="crm-mono-cell">{{ p.path }}</td><td>{{ p.pageviews }}</td></tr>
+              {% empty %}
+              <tr><td colspan="2" class="crm-empty">No page hits yet.</td></tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      </div>
+      <div>
+        <h3 class="crm-subhead">Top sources</h3>
+        <div class="crm-table-wrap">
+          <table class="crm-table">
+            <thead><tr><th>Source</th><th>Sessions</th><th>%</th></tr></thead>
+            <tbody>
+              {% for s in top_sources %}
+              <tr><td>{{ s.source }}</td><td>{{ s.sessions }}</td><td>{{ s.pct }}%</td></tr>
+              {% empty %}
+              <tr><td colspan="3" class="crm-empty">No sources yet.</td></tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+    {% else %}
+    <p class="crm-ga4-unavailable">Traffic data unavailable — GA4 connection error. Check credentials.</p>
+    <div class="crm-sparkline-wrap">{{ sparkline_svg|safe }}</div>
+    {% endif %}
+  </section>
+
   <section class="crm-panel">
     <div class="crm-panel-head">
       <h2>Recent jobs</h2>
@@ -135,6 +197,11 @@
         <span class="crm-dot crm-dot-{{ health.checks.staging_home.state }}" aria-hidden="true"></span>
         <span class="crm-health-name">Staging web GET /</span>
         <span class="crm-muted">{{ health.checks.staging_home.detail|truncatechars:80 }}</span>
+      </li>
+      <li>
+        <span class="crm-dot crm-dot-{{ health.checks.ga4.state }}" aria-hidden="true"></span>
+        <span class="crm-health-name">GA4 API</span>
+        <span class="crm-muted">{{ health.checks.ga4.detail }}</span>
       </li>
     </ul>
   </section>

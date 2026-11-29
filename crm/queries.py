@@ -232,19 +232,39 @@ def system_health() -> dict[str, Any]:
     return result
 
 
+def _ga4_health_check() -> dict[str, Any]:
+    try:
+        from crm import ga4
+
+        ok = bool(ga4.health_check())
+        return {
+            "ok": ok,
+            "state": "green" if ok else "red",
+            "detail": "GA4 Data API reachable" if ok else "GA4 auth/API failed",
+        }
+    except Exception as exc:  # noqa: BLE001
+        return {
+            "ok": False,
+            "state": "red",
+            "detail": str(exc)[:160],
+        }
+
+
 def _compute_system_health() -> dict[str, Any]:
     tip = _staging_tip_sha()
-    with ThreadPoolExecutor(max_workers=4) as pool:
+    with ThreadPoolExecutor(max_workers=5) as pool:
         fut_healthz = pool.submit(
             _http_check, f"{STAGING_HOST}/healthz", expect_json_ok=True
         )
         fut_ping = pool.submit(_ping_check, tip)
         fut_worker = pool.submit(_worker_polling_check)
         fut_home = pool.submit(_http_check, f"{STAGING_HOST}/", expect_status=200)
+        fut_ga4 = pool.submit(_ga4_health_check)
         healthz = fut_healthz.result()
         ping = fut_ping.result()
         worker = fut_worker.result()
         home = fut_home.result()
+        ga4 = fut_ga4.result()
     return {
         "checked_at": timezone.now().isoformat(),
         "staging_host": STAGING_HOST,
@@ -254,6 +274,7 @@ def _compute_system_health() -> dict[str, Any]:
             "ping_sha": ping,
             "worker_polling": worker,
             "staging_home": home,
+            "ga4": ga4,
         },
     }
 

@@ -9,3 +9,4 @@ staticfiles/
 *.log
 .idea/
 .vscode/
+logs/audit/admin_creds_*.md

@@ -9,7 +9,7 @@ from django.views.decorators.http import require_GET, require_http_methods, requ
 
 from agents.models import AgentJob
 
-from . import queries
+from . import ga4, queries
 
 
 def _age_label(seconds: float | None) -> str:
@@ -51,13 +51,20 @@ def _enrich_job_row(job: AgentJob) -> dict:
 @staff_member_required
 @require_GET
 def dashboard(request):
-    """Staff CRM observability home — Phase 4-1."""
+    """Staff CRM observability home — Phase 4-1/4-2."""
     stats = queries.job_stats_24h()
     agents = queries.agents_live()
     deploys = queries.recent_deploys(limit=10)
     last_deploy = deploys[0] if deploys else None
     jobs = [_enrich_job_row(j) for j in queries.recent_jobs(20)]
     health = queries.system_health()
+
+    traffic_series = ga4.fetch_traffic_last_n_days(28)
+    traffic_totals = ga4.traffic_totals(traffic_series)
+    top_pages = ga4.fetch_top_pages(28, limit=5)
+    top_sources = ga4.fetch_traffic_sources(28, limit=3)
+    sparkline_svg = ga4.sparkline_svg(traffic_series)
+    ga4_available = traffic_series is not None
 
     last_deploy_age = None
     if last_deploy:
@@ -76,6 +83,12 @@ def dashboard(request):
             "recent_deploys": deploys,
             "health": health,
             "known_agents": queries.KNOWN_AGENTS,
+            "ga4_available": ga4_available,
+            "traffic_totals": traffic_totals,
+            "traffic_series": traffic_series or [],
+            "top_pages": top_pages or [],
+            "top_sources": top_sources or [],
+            "sparkline_svg": sparkline_svg,
         },
     )
 
