@@ -1,0 +1,102 @@
+{% extends "base.html" %}
+
+{% block title %}{{ page_title }} — Olife{% endblock %}
+
+{% block content %}
+<div class="container stack-md crm-shell">
+  {% if messages %}
+  <ul class="flash-list">
+    {% for message in messages %}
+    <li class="flash">{{ message }}</li>
+    {% endfor %}
+  </ul>
+  {% endif %}
+
+  <header class="crm-header">
+    <h1>Agent jobs</h1>
+    <p class="lead">{{ meta.total }} total · page {{ meta.page }} of {{ meta.num_pages|default:1 }}</p>
+    <nav class="crm-nav">
+      <a href="{% url 'crm:dashboard' %}">Dashboard</a>
+      <a href="{% url 'crm:jobs_list' %}">Jobs</a>
+      <a href="{% url 'crm:deploys_list' %}">Deploys</a>
+    </nav>
+  </header>
+
+  <form method="get" class="crm-filters">
+    <label>
+      Agent
+      <select name="agent">
+        <option value="">All</option>
+        {% for name in meta.agent_choices %}
+        <option value="{{ name }}" {% if filters.agent == name %}selected{% endif %}>{{ name }}</option>
+        {% endfor %}
+      </select>
+    </label>
+    <label>
+      Status
+      <select name="status">
+        <option value="">All</option>
+        {% for st in meta.status_choices %}
+        <option value="{{ st }}" {% if filters.status == st %}selected{% endif %}>{{ st }}</option>
+        {% endfor %}
+      </select>
+    </label>
+    <label>
+      From
+      <input type="date" name="date_from" value="{{ filters.date_from }}">
+    </label>
+    <label>
+      To
+      <input type="date" name="date_to" value="{{ filters.date_to }}">
+    </label>
+    <button type="submit" class="btn-submit">Filter</button>
+  </form>
+
+  <div class="crm-table-wrap">
+    <table class="crm-table crm-table-click">
+      <thead>
+        <tr>
+          <th>ID</th>
+          <th>Agent</th>
+          <th>Status</th>
+          <th>Parent</th>
+          <th>Duration</th>
+          <th>Created</th>
+          <th>Error</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for row in rows %}
+        <tr onclick="window.location='{% url 'crm:job_detail' row.job.id %}'">
+          <td><a href="{% url 'crm:job_detail' row.job.id %}">{{ row.short_id }}</a></td>
+          <td>{{ row.job.agent_name }}</td>
+          <td><span class="crm-status crm-status-{{ row.job.status|lower }}">{{ row.job.status }}</span></td>
+          <td>
+            {% if row.job.parent_job_id %}
+            <a href="{% url 'crm:job_detail' row.job.parent_job_id %}" onclick="event.stopPropagation()">{{ row.job.parent_job_id|truncatechars:8 }}</a>
+            {% else %}—{% endif %}
+          </td>
+          <td>{{ row.duration }}</td>
+          <td>{{ row.job.created_at|date:"Y-m-d H:i" }}</td>
+          <td class="crm-error-preview">{{ row.error_preview }}</td>
+        </tr>
+        {% empty %}
+        <tr><td colspan="7" class="crm-empty">No jobs match these filters.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+
+  {% if page_obj.has_other_pages %}
+  <nav class="crm-pagination" aria-label="Pagination">
+    {% if page_obj.has_previous %}
+    <a href="?page={{ page_obj.previous_page_number }}&agent={{ filters.agent }}&status={{ filters.status }}&date_from={{ filters.date_from }}&date_to={{ filters.date_to }}">← Prev</a>
+    {% endif %}
+    <span>Page {{ page_obj.number }} / {{ page_obj.paginator.num_pages }}</span>
+    {% if page_obj.has_next %}
+    <a href="?page={{ page_obj.next_page_number }}&agent={{ filters.agent }}&status={{ filters.status }}&date_from={{ filters.date_from }}&date_to={{ filters.date_to }}">Next →</a>
+    {% endif %}
+  </nav>
+  {% endif %}
+</div>
+{% endblock %}

@@ -1,0 +1,71 @@
+{% extends "base.html" %}
+
+{% block title %}{{ page_title }} — Olife{% endblock %}
+
+{% block content %}
+<div class="container stack-md crm-shell">
+  <header class="crm-header">
+    <p class="crm-muted"><a href="{% url 'crm:jobs_list' %}">← Jobs</a></p>
+    <h1>{{ job.agent_name }} · {{ short_id }}</h1>
+    <p class="lead">
+      <span class="crm-status crm-status-{{ job.status|lower }}">{{ job.status }}</span>
+      · created {{ job.created_at|date:"Y-m-d H:i:s" }} UTC
+      · duration {{ duration }}
+      · age {{ age }}
+    </p>
+    <nav class="crm-nav">
+      <a href="{% url 'crm:dashboard' %}">Dashboard</a>
+      <a href="{% url 'crm:jobs_list' %}">Jobs</a>
+      <a href="{% url 'crm:deploys_list' %}">Deploys</a>
+    </nav>
+  </header>
+
+  {% if job.parent_job_id %}
+  <p>Parent: <a href="{% url 'crm:job_detail' job.parent_job_id %}">{{ job.parent_job_id }}</a></p>
+  {% endif %}
+
+  <section class="crm-panel">
+    <h2>Command</h2>
+    <pre class="crm-mono">{{ job.command }}</pre>
+  </section>
+
+  <section class="crm-panel">
+    <h2>Result</h2>
+    {% if result_block.kind == "empty" %}
+    <p class="crm-muted">No result yet.</p>
+    {% elif result_block.kind == "json" %}
+    <pre class="crm-mono">{{ result_block.pretty }}</pre>
+    {% else %}
+    <div class="crm-markdown">{{ result_block.text|linebreaksbr }}</div>
+    {% endif %}
+  </section>
+
+  {% if job.status == "FAILED" or job.error %}
+  <section class="crm-panel crm-panel-danger">
+    <h2>Error</h2>
+    <pre class="crm-mono">{{ job.error }}</pre>
+  </section>
+  {% endif %}
+
+  {% if children %}
+  <section class="crm-panel">
+    <h2>Child jobs</h2>
+    <ul class="crm-child-list">
+      {% for child in children %}
+      <li>
+        <a href="{% url 'crm:job_detail' child.id %}">{{ child.agent_name }} · {{ child.id|truncatechars:8 }}</a>
+        <span class="crm-status crm-status-{{ child.status|lower }}">{{ child.status }}</span>
+      </li>
+      {% endfor %}
+    </ul>
+  </section>
+  {% endif %}
+
+  <section class="crm-panel">
+    <details>
+      <summary>Raw JSON</summary>
+      <pre class="crm-mono">{{ raw_json }}</pre>
+    </details>
+  </section>
+</div>
+{% endblock %}

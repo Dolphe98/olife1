@@ -17,6 +17,10 @@
   {% if result %}
   <pre class="crm-result">{{ result }}</pre>
   {% endif %}
-  <p><a href="{% url 'crm:dashboard' %}">← CRM</a></p>
+  <nav class="crm-nav">
+    <a href="{% url 'crm:dashboard' %}">Dashboard</a>
+    <a href="{% url 'crm:jobs_list' %}">Jobs</a>
+    <a href="{% url 'crm:deploys_list' %}">Deploys</a>
+  </nav>
 </div>
 {% endblock %}
