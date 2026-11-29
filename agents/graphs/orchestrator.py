@@ -3,13 +3,18 @@
 from __future__ import annotations
 
 import json
+import logging
 import os
 import re
 import time
 import traceback
+from concurrent.futures import ThreadPoolExecutor, as_completed
 from datetime import datetime, timezone
+from pathlib import Path
 from typing import Any, TypedDict
 from uuid import UUID
+
+logger = logging.getLogger(__name__)
 
 from django.conf import settings
 from django.db import close_old_connections
@@ -47,6 +52,7 @@ MAX_ESTIMATED_LINES = 500
 POLL_SECONDS = 5
 MAX_WAIT_TOTAL_SEC = 15 * 60
 MAX_WAIT_PER_CHILD_SEC = 10 * 60
+CHILD_BATCH_SIZE = 2  # max concurrent children (3E-2 concurrency cap)
 
 
 class OrchestratorState(TypedDict, total=False):
@@ -514,6 +520,52 @@ def dispatch(state: OrchestratorState) -> OrchestratorState:
     }
 
 
+def _log_concurrency(message: str) -> None:
+    logger.info(message)
+    try:
+        audit_dir = Path("logs/audit")
+        audit_dir.mkdir(parents=True, exist_ok=True)
+        day = datetime.now(timezone.utc).strftime("%Y-%m-%d")
+        path = audit_dir / f"{day}.md"
+        with path.open("a", encoding="utf-8") as fh:
+            fh.write(
+                f"\n- orchestrator concurrency: {message} "
+                f"({datetime.now(timezone.utc).isoformat()})\n"
+            )
+    except Exception:
+        pass
+
+
+def _run_child_batch(batch_ids: list[str]) -> None:
+    """Execute up to CHILD_BATCH_SIZE children concurrently."""
+    close_old_connections()
+    children = list(AgentJob.objects.filter(id__in=batch_ids))
+    if not children:
+        return
+
+    def _run_one(child_id: str) -> None:
+        close_old_connections()
+        child = AgentJob.objects.filter(pk=child_id).first()
+        if child is None:
+            return
+        if child.finished_at is not None:
+            return
+        if child.status not in (AgentJob.Status.PENDING, AgentJob.Status.RUNNING):
+            return
+        _execute_child_job(child)
+
+    _log_concurrency(
+        f"batch start size={len(children)} ids={[str(c.id) for c in children]} "
+        f"agents={[c.agent_name for c in children]}"
+    )
+    with ThreadPoolExecutor(max_workers=CHILD_BATCH_SIZE) as pool:
+        futures = [pool.submit(_run_one, str(c.id)) for c in children]
+        for fut in as_completed(futures):
+            fut.result()
+    close_old_connections()
+    _log_concurrency(f"batch done size={len(children)}")
+
+
 def wait(state: OrchestratorState) -> OrchestratorState:
     if state.get("mode") != "APPROVE":
         return {}
@@ -530,78 +582,50 @@ def wait(state: OrchestratorState) -> OrchestratorState:
         }
 
     started_at = time.monotonic()
-    child_started: dict[str, float] = {cid: started_at for cid in child_ids}
     timed_out: list[str] = []
 
-    while True:
-        close_old_connections()
-        children = list(AgentJob.objects.filter(id__in=child_ids))
-        by_id = {str(c.id): c for c in children}
-
-        # Execute unfinished children in-process (single-worker safe).
-        # Dispatch creates RUNNING so a peer worker cannot claim them.
-        for cid in child_ids:
-            child = by_id.get(cid)
-            if child is None:
-                continue
-            if child.finished_at is not None:
-                continue
-            if child.status in (AgentJob.Status.PENDING, AgentJob.Status.RUNNING):
-                child_started[cid] = time.monotonic()
-                _execute_child_job(child)
-                child.refresh_from_db()
-                by_id[cid] = child
-
-        close_old_connections()
-        children = list(AgentJob.objects.filter(id__in=child_ids))
-        by_id = {str(c.id): c for c in children}
-
-        now = time.monotonic()
-        all_terminal = True
-        for cid in child_ids:
-            child = by_id.get(cid)
-            if child is None:
-                all_terminal = False
-                continue
-            if child.status in (
-                AgentJob.Status.SUCCEEDED,
-                AgentJob.Status.FAILED,
-                AgentJob.Status.CANCELLED,
-            ):
-                continue
-            all_terminal = False
-            if now - child_started.get(cid, started_at) > MAX_WAIT_PER_CHILD_SEC:
-                if cid not in timed_out:
-                    timed_out.append(cid)
-                    child.status = AgentJob.Status.FAILED
-                    child.error = (child.error or "") + " | timed out (>10 min)"
-                    child.finished_at = datetime.now(timezone.utc)
-                    child.save(update_fields=["status", "error", "finished_at"])
-
-        if timed_out:
-            # Mark remaining non-terminal as failed on total/parent timeout path
-            break
-
-        if all_terminal:
-            break
-
-        if now - started_at > MAX_WAIT_TOTAL_SEC:
-            for cid in child_ids:
-                child = by_id.get(cid)
-                if child and child.status not in (
-                    AgentJob.Status.SUCCEEDED,
-                    AgentJob.Status.FAILED,
-                    AgentJob.Status.CANCELLED,
-                ):
-                    if cid not in timed_out:
-                        timed_out.append(cid)
+    # Batch dispatch: run at most CHILD_BATCH_SIZE children at once.
+    for i in range(0, len(child_ids), CHILD_BATCH_SIZE):
+        batch = child_ids[i : i + CHILD_BATCH_SIZE]
+        if time.monotonic() - started_at > MAX_WAIT_TOTAL_SEC:
+            timed_out.extend(batch)
+            for cid in batch:
+                child = AgentJob.objects.filter(pk=cid).first()
+                if child and child.finished_at is None:
                     child.status = AgentJob.Status.FAILED
                     child.error = (child.error or "") + " | parent wait timed out (>15 min)"
                     child.finished_at = datetime.now(timezone.utc)
                     child.save(update_fields=["status", "error", "finished_at"])
             break
 
-        time.sleep(POLL_SECONDS)
+        batch_started = time.monotonic()
+        try:
+            _run_child_batch(batch)
+        except Exception as exc:
+            for cid in batch:
+                child = AgentJob.objects.filter(pk=cid).first()
+                if child and child.finished_at is None:
+                    child.status = AgentJob.Status.FAILED
+                    child.error = f"batch execution error: {exc}"[:8000]
+                    child.finished_at = datetime.now(timezone.utc)
+                    child.save(update_fields=["status", "error", "finished_at"])
+
+        # Per-child timeout within batch
+        for cid in batch:
+            child = AgentJob.objects.filter(pk=cid).first()
+            if child is None:
+                continue
+            if child.finished_at is None and (
+                time.monotonic() - batch_started > MAX_WAIT_PER_CHILD_SEC
+            ):
+                timed_out.append(cid)
+                child.status = AgentJob.Status.FAILED
+                child.error = (child.error or "") + " | timed out (>10 min)"
+                child.finished_at = datetime.now(timezone.utc)
+                child.save(update_fields=["status", "error", "finished_at"])
+
+        # Brief poll settle
+        time.sleep(min(POLL_SECONDS, 1))
 
     close_old_connections()
     results: list[dict[str, Any]] = []

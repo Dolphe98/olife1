@@ -18,7 +18,7 @@ class Command(BaseCommand):
     help = (
         "Poll AgentJob queue and execute jobs "
         "(echo, site_auditor, architect, backend_builder, "
-        "frontend_builder, orchestrator)."
+        "frontend_builder, orchestrator, deployer)."
     )
 
     def __init__(self, *args, **kwargs):
@@ -132,12 +132,20 @@ class Command(BaseCommand):
                     thread_id=str(job.id),
                     job_id=str(job.id),
                 )
+            elif job.agent_name == "deployer":
+                from agents.graphs.deployer import run_deployer
+
+                result, orch_status = run_deployer(
+                    job.command,
+                    thread_id=str(job.id),
+                    job_id=str(job.id),
+                )
             else:
                 raise NotImplementedError("agent not implemented yet")
 
             finished = datetime.now(timezone.utc)
             duration_ms = int((time.perf_counter() - started) * 1000)
-            if job.agent_name == "orchestrator":
+            if job.agent_name in ("orchestrator", "deployer"):
                 job.status = orch_status or AgentJob.Status.SUCCEEDED
             else:
                 job.status = AgentJob.Status.SUCCEEDED
@@ -170,6 +178,7 @@ class Command(BaseCommand):
                 "backend_builder",
                 "frontend_builder",
                 "orchestrator",
+                "deployer",
             ) and err.strip().startswith("{"):
                 result_json = err[:8000]
                 try:
