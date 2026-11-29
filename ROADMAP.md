@@ -82,23 +82,26 @@ No production code until owner replies **`APPROVE BUILD`**.
 
 ---
 
-## Phase 5 — Command control surface (Telegram + admin console)
+## Phase 5 — Command control surface (Telegram + admin console) — COMPLETE (Telegram primary)
 
 **Locked:** Personal Gmail only — **no Google Chat**. Plain text commands only (no cards/buttons).
 
 **Work**
 
-- Shared `CommandRouter` with the `/slash` grammar from `AGENTS.md`
-- **Primary transport:** Telegram bot
-- **Backup transport:** staff-only `/admin/commands/` web console (POST same command strings)
-- Wire `APPROVE DEPLOY` / `ROLLBACK` / `/pause` through both transports
+- [x] Telegram bot transport + `telegram_worker` management command
+- [x] Railway staging service `telegram-worker` Online @ staging tip (`6a1a501`)
+- [x] Auth whitelist + rate limit; deploy/rollback `PENDING_CONFIRM` + `/confirm`
+- [ ] Staff `/admin/commands/` fully wired to shared router (CRM stub remains — backup transport follow-up)
+- Wire `APPROVE DEPLOY` / `ROLLBACK` / `/pause` through both transports (Telegram path live; web console follow-up)
 
 **Acceptance**
 
-- [ ] Every command in `AGENTS.md` works on Telegram **and** `/admin/commands/`
-- [ ] Prod deploy impossible without `APPROVE DEPLOY`
-- [ ] `/pause` interrupts in-flight graph
-- [ ] No Google Chat code paths or Chat-only UI primitives
+- [x] Telegram primary live: polling + authorized chat; see `docs/TELEGRAM_SETUP.md`
+- [ ] Owner smoke 5/5 evidenced in DB (`created_by LIKE 'telegram:%'`) — re-run `/plan`→`/status`→`/cancel` if empty
+- [ ] Every command also on `/admin/commands/`
+- [x] Prod deploy gated (prod untouched; APPROVE DEPLOY required)
+- [ ] `/pause` interrupts in-flight graph (verify under load)
+- [x] No Google Chat code paths or Chat-only UI primitives
 
 ---
 
@@ -106,13 +109,16 @@ No production code until owner replies **`APPROVE BUILD`**.
 
 **Work**
 
-- Execute `MIGRATION_REPORT.md` (slugs, Media→Storage, 301s)
+- Content migration from old site — execute `MIGRATION_REPORT.md` (slugs, Media→Storage, 301s)
 - SEO suite live; Podcast/Store stubs; design polish per `DESIGN.md`
 - Remove Formspree; enable flags intentionally
-- **Set Supabase env vars on Railway production environment before APPROVE DEPLOY** (currently prod runs with SQLite-era config / missing prod Supabase parity). Staging already has `DATABASE_URL` + Supabase keys — production must match before promote.
-- **APPROVE DEPLOY gate — RLS:** re-apply RLS on all `sitepages_*` content and intake tables (deferred from Phase 3; not a Phase 3 blocker).
-- **Media:** migrate static/images → Supabase Storage only in Phase 6; Phase 3 agents must not touch image sources or Storage URLs (WhiteNoise + `static/images/` remain).
-- Prod promote with APPROVE DEPLOY; post-launch `/report`
+- **RLS re-application** on all `sitepages_*` content and intake tables (deferred from Phase 3)
+- **GA4 tracking install on prod** (Measurement ID + property; CRM credentials parity)
+- **Secrets rotation** before launch: `GITHUB_TOKEN`, `TELEGRAM_BOT_TOKEN` (BotFather `/revoke` if needed), Django `SECRET_KEY`, Supabase keys as scheduled
+- **Drop unused legacy tables** after migration verification
+- **Set Supabase env vars on Railway production** before APPROVE DEPLOY (staging already has `DATABASE_URL` + Supabase keys — production must match)
+- **Media:** migrate `static/images/` → Supabase Storage; WhiteNoise local images only until then
+- **APPROVE DEPLOY gate:** all above verified → prod promote → post-launch `/report`
 
 **Acceptance**
 
@@ -121,7 +127,9 @@ No production code until owner replies **`APPROVE BUILD`**.
 - [ ] Content counts match report; images on Supabase
 - [ ] Railway **production** env has Supabase `DATABASE_URL` (+ storage keys) parity with staging
 - [ ] RLS re-applied on all `sitepages_*` content and intake tables
+- [ ] GA4 live on prod; secrets rotated; legacy tables dropped or documented keep
 - [ ] Launch checklist signed in audit log
+- [ ] Owner replies **APPROVE DEPLOY** only after gate items above
 
 ---
 

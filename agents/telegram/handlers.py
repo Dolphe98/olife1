@@ -7,9 +7,11 @@ import uuid
 from dataclasses import dataclass
 from typing import Callable
 
+from django.core.exceptions import SynchronousOnlyOperation
+from django.db import DatabaseError
 from django.utils import timezone
 
-from agents.models import AgentJob
+from agents.models import AgentJob, TelegramEvent
 from agents.telegram import format as fmt
 
 logger = logging.getLogger(__name__)
@@ -19,6 +21,7 @@ logger = logging.getLogger(__name__)
 class HandlerResult:
     reply: str
     job_id: uuid.UUID | None = None
+    status_tag: str = "ok"  # ok | error
 
 
 def _created_by(user_id: int) -> str:
@@ -26,11 +29,23 @@ def _created_by(user_id: int) -> str:
 
 
 def _safe(fn: Callable[[], HandlerResult]) -> HandlerResult:
+    """Run sync handler body. Failures must look like failures in chat."""
     try:
         return fn()
+    except (DatabaseError, SynchronousOnlyOperation) as exc:
+        logger.exception("telegram failed: err=%s", type(exc).__name__)
+        return HandlerResult(
+            reply=(
+                f"❌ Command failed: {type(exc).__name__}. Nothing was created."
+            ),
+            status_tag="error",
+        )
     except Exception as exc:  # noqa: BLE001 — never raise to Telegram loop
-        logger.exception("telegram handler error")
-        return HandlerResult(reply=f"Error: {type(exc).__name__}")
+        logger.exception("telegram failed: err=%s", type(exc).__name__)
+        return HandlerResult(
+            reply="❌ Internal error. Nothing was created. Check /admin/jobs.",
+            status_tag="error",
+        )
 
 
 def handle_start(_user_id: int, _chat_id: int, _args: str) -> HandlerResult:
@@ -157,12 +172,12 @@ def handle_status(user_id: int, chat_id: int, args: str) -> HandlerResult:
 
 def handle_jobs(user_id: int, chat_id: int, _args: str) -> HandlerResult:
     def run() -> HandlerResult:
-        jobs = list(
-            AgentJob.objects.filter(created_by=_created_by(user_id)).order_by(
+        events = list(
+            TelegramEvent.objects.filter(telegram_user_id=user_id).order_by(
                 "-created_at"
-            )[:5]
+            )[:10]
         )
-        return HandlerResult(reply=fmt.format_jobs_list(jobs))
+        return HandlerResult(reply=fmt.format_telegram_events(events))
 
     return _safe(run)
 

@@ -55,6 +55,19 @@ def format_jobs_list(jobs: list[AgentJob]) -> str:
     return "Last jobs:\n" + "\n".join(lines)
 
 
+def format_telegram_events(events: list) -> str:
+    """Format TelegramEvent rows for /jobs (owner history)."""
+    if not events:
+        return "No recent Telegram commands."
+    lines = []
+    for ev in events:
+        short = str(ev.id)[:8]
+        cmd = scrub(str(ev.command or ""), 60)
+        job = f" job={str(ev.job_uuid)[:8]}" if ev.job_uuid else ""
+        lines.append(f"`{short}` {ev.status} {cmd}{job}")
+    return "Last commands:\n" + "\n".join(lines)
+
+
 def format_health(health: dict[str, Any]) -> str:
     checks = health.get("checks") or {}
     order = (

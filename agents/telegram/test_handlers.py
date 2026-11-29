@@ -2,25 +2,17 @@
 
 from __future__ import annotations
 
-import os
-import unittest
 import uuid
 
-import django
+from django.test import TestCase
 
-os.environ.setdefault("DJANGO_SETTINGS_MODULE", "config.settings")
-django.setup()
-
-from agents.models import AgentJob  # noqa: E402
-from agents.telegram import handlers  # noqa: E402
+from agents.models import AgentJob, TelegramEvent
+from agents.telegram import handlers
 
 
-class HandlerTests(unittest.TestCase):
+class HandlerTests(TestCase):
     USER = 424242
     CHAT = 424242
-
-    def tearDown(self):
-        AgentJob.objects.filter(created_by=f"telegram:{self.USER}").delete()
 
     def test_start_help(self):
         r = handlers.handle_start(self.USER, self.CHAT, "")
@@ -64,8 +56,16 @@ class HandlerTests(unittest.TestCase):
         r = handlers.handle_plan(self.USER, self.CHAT, "status probe")
         s = handlers.handle_status(self.USER, self.CHAT, str(r.job_id))
         self.assertIn("PENDING", s.reply)
+        TelegramEvent.objects.create(
+            telegram_user_id=self.USER,
+            command="/plan status probe",
+            status=TelegramEvent.Status.HANDLED,
+            job_uuid=r.job_id,
+            reply_summary="Plan queued",
+        )
         j = handlers.handle_jobs(self.USER, self.CHAT, "")
-        self.assertIn(str(r.job_id)[:8], j.reply)
+        self.assertIn("Last commands", j.reply)
+        self.assertIn("HANDLED", j.reply)
 
     def test_unknown_dispatch(self):
         r = handlers.dispatch("/nope", self.USER, self.CHAT, "")
@@ -76,7 +76,3 @@ class HandlerTests(unittest.TestCase):
         r = handlers.handle_approve(self.USER, self.CHAT, str(target))
         job = AgentJob.objects.get(pk=r.job_id)
         self.assertIn(str(target), job.command)
-
-
-if __name__ == "__main__":
-    unittest.main()
