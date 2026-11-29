@@ -4,14 +4,139 @@
 
 {% block content %}
 <div class="container stack-md crm-shell">
-  <h1>CRM</h1>
-  <p class="lead">Read-only traffic and pipeline dashboard (Phase 4). Staff only.</p>
-  <ul class="crm-kpi-list">
-    <li>GA4 KPIs: <span class="text-muted">not wired yet</span></li>
-    <li>Content pipeline: <span>{{ pipeline_status }}</span></li>
-    <li>Deploy health: <span class="text-muted">see /healthz + Railway</span></li>
+  {% if messages %}
+  <ul class="flash-list">
+    {% for message in messages %}
+    <li class="flash">{{ message }}</li>
+    {% endfor %}
   </ul>
-  <p><a class="btn-join" href="{% url 'crm:commands' %}">Command console</a></p>
-  <p><a href="/django-admin/">Django admin escape hatch</a></p>
+  {% endif %}
+
+  <header class="crm-header">
+    <h1>CRM</h1>
+    <p class="lead">Agent and deploy observability. Staff only.</p>
+    <nav class="crm-nav">
+      <a href="{% url 'crm:dashboard' %}">Dashboard</a>
+      <a href="{% url 'crm:jobs_list' %}">Jobs</a>
+      <a href="{% url 'crm:deploys_list' %}">Deploys</a>
+      <a href="{% url 'crm:commands' %}">Commands</a>
+    </nav>
+  </header>
+
+  <section class="crm-kpi-grid" aria-label="Key metrics">
+    <article class="crm-kpi">
+      <p class="crm-kpi-label">Jobs (24h)</p>
+      <p class="crm-kpi-value">{{ stats.total }}</p>
+      <p class="crm-kpi-meta">{{ stats.rate }}% succeeded</p>
+    </article>
+    <article class="crm-kpi">
+      <p class="crm-kpi-label">Agents live</p>
+      <p class="crm-kpi-value">{{ agents.live }}/{{ agents.total }}</p>
+      <p class="crm-kpi-meta">{% if agents.idle %}idle{% else %}polling{% endif %}</p>
+    </article>
+    <article class="crm-kpi">
+      <p class="crm-kpi-label">Last deploy</p>
+      <p class="crm-kpi-value">{% if last_deploy %}{{ last_deploy.status }}{% else %}—{% endif %}</p>
+      <p class="crm-kpi-meta">{% if last_deploy %}PR #{{ last_deploy.pr }} · {{ last_deploy_age }} ago{% else %}no audit logs{% endif %}</p>
+    </article>
+    <a class="crm-kpi crm-kpi-link" href="{% url 'crm:jobs_list' %}?status=FAILED">
+      <p class="crm-kpi-label">Failed (24h)</p>
+      <p class="crm-kpi-value">{{ stats.failed }}</p>
+      <p class="crm-kpi-meta">open failed jobs</p>
+    </a>
+  </section>
+
+  <section class="crm-panel">
+    <div class="crm-panel-head">
+      <h2>Recent jobs</h2>
+      <a href="{% url 'crm:jobs_list' %}">All jobs →</a>
+    </div>
+    <div class="crm-table-wrap">
+      <table class="crm-table">
+        <thead>
+          <tr>
+            <th>Agent</th>
+            <th>Status</th>
+            <th>Duration</th>
+            <th>Age</th>
+            <th></th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for row in recent_jobs %}
+          <tr>
+            <td>{{ row.job.agent_name }}</td>
+            <td><span class="crm-status crm-status-{{ row.job.status|lower }}">{{ row.job.status }}</span></td>
+            <td>{{ row.duration }}</td>
+            <td>{{ row.age }}</td>
+            <td><a href="{% url 'crm:job_detail' row.job.id %}">{{ row.short_id }}</a></td>
+          </tr>
+          {% empty %}
+          <tr><td colspan="5" class="crm-empty">No jobs yet.</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="crm-panel">
+    <div class="crm-panel-head">
+      <h2>Recent deploys</h2>
+      <a href="{% url 'crm:deploys_list' %}">All deploys →</a>
+    </div>
+    <div class="crm-table-wrap">
+      <table class="crm-table">
+        <thead>
+          <tr>
+            <th>PR</th>
+            <th>Merged at</th>
+            <th>Duration</th>
+            <th>Status</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for d in recent_deploys %}
+          <tr>
+            <td><a href="{% url 'crm:deploys_list' %}">#{{ d.pr }}</a></td>
+            <td>{{ d.merged_at }}</td>
+            <td>{% if d.duration_sec %}{{ d.duration_sec }}s{% else %}—{% endif %}</td>
+            <td><span class="crm-status crm-status-{{ d.status }}">{{ d.status }}</span></td>
+          </tr>
+          {% empty %}
+          <tr><td colspan="4" class="crm-empty">No deploy audit logs.</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="crm-panel">
+    <div class="crm-panel-head">
+      <h2>System health</h2>
+      <span class="crm-muted">cached 30s · {{ health.staging_host }}</span>
+    </div>
+    <ul class="crm-health-list">
+      <li>
+        <span class="crm-dot crm-dot-{{ health.checks.healthz.state }}" aria-hidden="true"></span>
+        <span class="crm-health-name">/healthz</span>
+        <span class="crm-muted">{{ health.checks.healthz.detail }}</span>
+      </li>
+      <li>
+        <span class="crm-dot crm-dot-{{ health.checks.ping_sha.state }}" aria-hidden="true"></span>
+        <span class="crm-health-name">/ping/ sha match</span>
+        <span class="crm-muted">{{ health.checks.ping_sha.detail }}</span>
+      </li>
+      <li>
+        <span class="crm-dot crm-dot-{{ health.checks.worker_polling.state }}" aria-hidden="true"></span>
+        <span class="crm-health-name">Worker polling</span>
+        <span class="crm-muted">{{ health.checks.worker_polling.label }} — {{ health.checks.worker_polling.detail }}</span>
+      </li>
+      <li>
+        <span class="crm-dot crm-dot-{{ health.checks.staging_home.state }}" aria-hidden="true"></span>
+        <span class="crm-health-name">Staging web GET /</span>
+        <span class="crm-muted">{{ health.checks.staging_home.detail|truncatechars:80 }}</span>
+      </li>
+    </ul>
+  </section>
 </div>
 {% endblock %}
