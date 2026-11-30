@@ -1,0 +1,64 @@
+{% extends "base.html" %}
+
+{% block title %}{{ page_title }} — Olife{% endblock %}
+
+{% block content %}
+<div class="container stack-md crm-shell">
+  {% if messages %}
+  <ul class="flash-list">
+    {% for message in messages %}
+    <li class="flash">{{ message }}</li>
+    {% endfor %}
+  </ul>
+  {% endif %}
+
+  <header class="crm-header">
+    <h1>Deploys</h1>
+    <p class="lead">From <code>logs/audit/deploys/</code>. Rollback enqueues a deployer AgentJob only.</p>
+    <nav class="crm-nav">
+      <a href="{% url 'crm:dashboard' %}">Dashboard</a>
+      <a href="{% url 'crm:jobs_list' %}">Jobs</a>
+      <a href="{% url 'crm:deploys_list' %}">Deploys</a>
+    </nav>
+  </header>
+
+  <div class="crm-table-wrap">
+    <table class="crm-table">
+      <thead>
+        <tr>
+          <th>PR</th>
+          <th>Merge sha</th>
+          <th>Deploy sha</th>
+          <th>Duration</th>
+          <th>Status</th>
+          <th>Rolled back</th>
+          <th>Log</th>
+          <th></th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for d in deploys %}
+        <tr>
+          <td>#{{ d.pr }}</td>
+          <td class="crm-mono-cell">{{ d.merge_sha|truncatechars:12 }}</td>
+          <td class="crm-mono-cell">{{ d.deploy_sha|truncatechars:12 }}</td>
+          <td>{% if d.duration_sec %}{{ d.duration_sec }}s{% else %}—{% endif %}</td>
+          <td><span class="crm-status crm-status-{{ d.status }}">{{ d.status }}</span></td>
+          <td>{% if d.rolled_back %}yes{% else %}no{% endif %}</td>
+          <td><span class="crm-muted" title="{{ d.log_relpath }}">{{ d.filename }}</span></td>
+          <td>
+            <form method="post" action="{% url 'crm:rollback_action' d.pr %}" class="crm-inline-form"
+                  onsubmit="return confirm('Queue deployer rollback for PR #{{ d.pr }}? This creates an AgentJob only — it does not merge by itself.');">
+              {% csrf_token %}
+              <button type="submit" class="btn-danger-ghost">Rollback</button>
+            </form>
+          </td>
+        </tr>
+        {% empty %}
+        <tr><td colspan="8" class="crm-empty">No deploy audit logs found.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}
