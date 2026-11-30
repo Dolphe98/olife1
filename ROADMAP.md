@@ -131,6 +131,14 @@ No production code until owner replies **`APPROVE BUILD`**.
 - [ ] Launch checklist signed in audit log
 - [ ] Owner replies **APPROVE DEPLOY** only after gate items above
 
+### Phase 6D — Prod env setup _(closed 2026-11-30)_
+
+- Production `web` only (no worker / telegram-worker on prod)
+- Copied staging/web vars → prod; overrides: new `SECRET_KEY`, `SEED_ON_BOOT=false`, `DEBUG=false`, apex hosts/CSRF, `FEATURE_STORE=false`, `GEMINI_MODEL=gemini-3.5-flash`, `FEATURE_GA4=true`
+- Full Supabase `DATABASE_URL` on old `main` @ `e5999fe` **crashes** (seed expects `sitepages_blogpost`; shared DB has `sitepages_post`)
+- **Interim restore:** prod runs sqlite (`ALLOW_SQLITE=true`, no `DATABASE_URL`/`DIRECT_URL`) so olife1.com stays 200 until 6E
+- **6E launch must:** copy staging `DATABASE_URL` + `DIRECT_URL` onto prod web, set `ALLOW_SQLITE=false`, then merge staging → main (or re-attach DB URLs immediately after merge deploy)
+
 ### Phase 6F — Post-launch cleanup _(deferred)_
 
 - Remove `DJANGO_SECRET_KEY` from staging Railway env (dead legacy — settings reads `SECRET_KEY` only)
