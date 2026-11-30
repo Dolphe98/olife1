@@ -136,8 +136,14 @@ No production code until owner replies **`APPROVE BUILD`**.
 - Production `web` only (no worker / telegram-worker on prod)
 - Copied staging/web vars → prod; overrides: new `SECRET_KEY`, `SEED_ON_BOOT=false`, `DEBUG=false`, apex hosts/CSRF, `FEATURE_STORE=false`, `GEMINI_MODEL=gemini-3.5-flash`, `FEATURE_GA4=true`
 - Full Supabase `DATABASE_URL` on old `main` @ `e5999fe` **crashes** (seed expects `sitepages_blogpost`; shared DB has `sitepages_post`)
-- **Interim restore:** prod runs sqlite (`ALLOW_SQLITE=true`, no `DATABASE_URL`/`DIRECT_URL`) so olife1.com stays 200 until 6E
-- **6E launch must:** copy staging `DATABASE_URL` + `DIRECT_URL` onto prod web, set `ALLOW_SQLITE=false`, then merge staging → main (or re-attach DB URLs immediately after merge deploy)
+- **Interim restore:** prod ran sqlite until 6E (`ALLOW_SQLITE=true`, no DB URLs)
+
+### Phase 6E — Launch _(closed 2026-11-30)_
+
+- `APPROVE DEPLOY` → staging→main PR #38 / follow-up #40
+- Prod: `DATABASE_URL`+`DIRECT_URL` re-attached, `ALLOW_SQLITE=false`, GitHub autodeploy on `main`
+- Live: `https://olife1.com/` 200 · `/healthz` 200 · `/ping/` → `0c07263`
+- Rollback: `git revert` merge commit(s) on `main` → Railway auto-deploy
 
 ### Phase 6F — Post-launch cleanup _(deferred)_
 
