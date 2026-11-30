@@ -131,6 +131,13 @@ No production code until owner replies **`APPROVE BUILD`**.
 - [ ] Launch checklist signed in audit log
 - [ ] Owner replies **APPROVE DEPLOY** only after gate items above
 
+### Phase 6F — Post-launch cleanup _(deferred)_
+
+- Remove `DJANGO_SECRET_KEY` from staging Railway env (dead legacy — settings reads `SECRET_KEY` only)
+- Delete `docs/AUTODEPLOY_TEST.md` (6C autodeploy probe file)
+- Decide real `STORE_URL` when shop exists, then flip `FEATURE_STORE=true` on prod (launch ships `FEATURE_STORE=false`)
+- OG tags (`og:title`, `og:description`, `og:image`) — week 1 post-launch
+
 ---
 
 ## Cross-phase invariants
