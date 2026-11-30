@@ -225,6 +225,37 @@ def handle_confirm(user_id: int, chat_id: int, args: str) -> HandlerResult:
     return _safe(run)
 
 
+_CANCELABLE = frozenset(
+    {
+        AgentJob.Status.PENDING,
+        AgentJob.Status.PENDING_CONFIRM,
+        AgentJob.Status.PLANNED,
+    }
+)
+
+
+def _cancel_refusal(status: str) -> str:
+    """Actionable reply when /cancel cannot change this status."""
+    if status == AgentJob.Status.RUNNING:
+        return (
+            "Cannot cancel job in status RUNNING. Wait for it to finish, "
+            "then /rollback if the result is wrong."
+        )
+    if status == "APPROVED":
+        return (
+            "Cannot cancel — sub-agents already dispatched. "
+            "Use /rollback on their PRs after completion."
+        )
+    if status in (
+        AgentJob.Status.SUCCEEDED,
+        AgentJob.Status.FAILED,
+        AgentJob.Status.CANCELLED,
+        "PARTIAL",
+    ):
+        return f"Job already {status}. Nothing to cancel."
+    return f"Cannot cancel job in status {status}."
+
+
 def handle_cancel(user_id: int, chat_id: int, args: str) -> HandlerResult:
     def run() -> HandlerResult:
         raw = (args or "").strip()
@@ -237,11 +268,8 @@ def handle_cancel(user_id: int, chat_id: int, args: str) -> HandlerResult:
         job = AgentJob.objects.filter(pk=job_id).first()
         if job is None or job.created_by != _created_by(user_id):
             return HandlerResult(reply="Job not found.")
-        if job.status not in (
-            AgentJob.Status.PENDING,
-            AgentJob.Status.PENDING_CONFIRM,
-        ):
-            return HandlerResult(reply=f"Cannot cancel job in status {job.status}.")
+        if job.status not in _CANCELABLE:
+            return HandlerResult(reply=_cancel_refusal(job.status))
         job.status = AgentJob.Status.CANCELLED
         job.finished_at = timezone.now()
         job.error = "cancelled via Telegram"
