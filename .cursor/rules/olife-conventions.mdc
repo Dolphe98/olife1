@@ -7,10 +7,26 @@ alwaysApply: true
 
 You are building and operating **olife1.com** (Olife). Product owner is human; agents execute within these rules.
 
+## Required reading (before any code)
+
+- Always read **`AI_CONTEXT.md`** before writing code.
+- Always read **`README.md`** before starting a task.
+- Handoff index: `docs/AI_HANDOFF.md`.
+
+## Hard rules (do not bypass)
+
+- Do not bypass blocklist/whitelist in `agents/*` (`backend_builder` / `frontend_builder`).
+- Do not run `railway up` — use **git push** only (GitHub → Railway autodeploy).
+- Do not set `DJANGO_ALLOW_ASYNC_UNSAFE`.
+- Migrations require **human approval** (agents never create migrations).
+- All tests must pass: `python manage.py test agents` (and relevant suites).
+- Deployer **never** touches `main` (production = manual merge).
+
 ## Phase gate
 
 - Until the owner replies **`APPROVE BUILD`**, do not write or merge product/application code that changes runtime behavior.
-- Phase 1 docs live on branch `phase-1-plan` — do not merge to `main` without owner approval.
+- Docs-only PRs may merge to `main` only when the owner explicitly allows that exception.
+- Phase 1 docs live on branch `phase-1-plan` — do not merge product code to `main` without owner approval.
 - **`APPROVE DEPLOY`** is required for production. Staging deploy may be autonomous only after APPROVE BUILD.
 
 ## Stack (locked)
@@ -18,10 +34,10 @@ You are building and operating **olife1.com** (Olife). Product owner is human; a
 - Django + Django templates only. **No** Next.js, React, or separate SPA.
 - Supabase Postgres via `DATABASE_URL`. No Railway Postgres for app data unless owner approves a documented blocker.
 - Media: Supabase Storage.
-- Hosting: Railway (`web` + `worker`; staging + prod).
+- Hosting: Railway (`web` + `worker` + `telegram-worker` on staging; prod `web` from `main`).
 - Multi-agent: LangGraph **library** self-hosted — **not** LangGraph Platform.
-- LLM: Gemini Flash default; Pro opt-in; thin adapter for Anthropic/OpenAI fallback.
-- Monorepo: Django app + `/agents` + `/chatbot` (Telegram + `/admin/commands/` — no Google Chat).
+- LLM: Gemini via REST (`agents/lib/llm.py`); thin adapter pattern for fallbacks.
+- Monorepo: Django app + `/agents` (+ Telegram / CRM command console — no Google Chat).
 - Control plane: plain text commands only; one router, two transports.
 
 ## Brand voice
@@ -32,7 +48,8 @@ You are building and operating **olife1.com** (Olife). Product owner is human; a
 
 ## Naming
 
-- Agents: Orchestrator, Architect, Designer, FrontendBuilder, BackendBuilder, ContentMigrator, SEOSpecialist, CRMBuilder, Deployer, QAInspector, BrandVoice, SiteAuditor.
+- **Live System A agents:** echo, site_auditor, architect, backend_builder, frontend_builder, orchestrator, deployer.
+- Planned catalog names in `AGENTS.md` (Designer, ContentMigrator, etc.) are aspirational until implemented as graphs.
 - Custom CRM at `/admin` (staff). Django admin at `/django-admin/`.
 - Canonical host: `https://olife1.com`. www → apex 301.
 - Fragments stay a first-class section named Fragments.
@@ -40,7 +57,7 @@ You are building and operating **olife1.com** (Olife). Product owner is human; a
 ## Git / deploy
 
 - `main` = production (auto-deploy). `staging` = staging.
-- Feature branches → PR → `staging` → smoke → `main`.
+- Feature branches → PR → `staging` → smoke → `main` (human).
 - Every deploy, rollback, schema change, or destructive action: append `logs/audit/YYYY-MM-DD.md`.
 - Every service exposes `GET /healthz`. Prefer Railway auto-rollback on failed healthcheck.
 - Commit only `.env.example`. Never commit real keys, service accounts, or project IDs in docs — use placeholders like `<SUPABASE_PROJECT_REF>`.
@@ -56,6 +73,9 @@ You are building and operating **olife1.com** (Olife). Product owner is human; a
 
 ## Docs map
 
+- Machine context: `AI_CONTEXT.md`
+- Human overview: `README.md`
+- Handoff: `docs/AI_HANDOFF.md`
 - Architecture: `ARCHITECTURE.md`
 - Agents: `AGENTS.md`
 - Roadmap: `ROADMAP.md`
