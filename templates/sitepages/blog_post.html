@@ -1,36 +1,75 @@
 {% extends "base.html" %}
 {% load static %}
 
-{% block title %}{{ page_title }}{% endblock %}
-{% block meta_description %}{{ meta_description }}{% endblock %}
-{% block meta_extra %}
-{% if meta_keywords %}<meta name="keywords" content="{{ meta_keywords }}">{% endif %}
-{% endblock %}
+{% block title %}{% if post %}{{ post.title }} — Olife Night Journal{% else %}Journal Entry — Olife{% endif %}{% endblock %}
+
+{% block meta_description %}{% if post.summary %}{{ post.summary }}{% elif post.excerpt %}{{ post.excerpt }}{% else %}A night journal entry on Olife — space for thought, reflection, and quiet imagination.{% endif %}{% endblock %}
 
 {% block content %}
-<div class="container">
-  <article class="article">
-    <a href="{% url 'blog' %}" class="back-link">← Back to Latest Posts</a>
-    <h1>
-      {{ post.title }}
-      {% if post.episode %}<span class="episode-tag">{{ post.episode }}</span>{% endif %}
-    </h1>
-    <p class="article-meta">Published on {{ post.date_display }}</p>
-
-    <div class="article-hero">
-      <img src="{% static 'images/' %}{{ post.image }}" alt="{{ post.title }}">
+<article class="night-journal-post container">
+  <header class="post-header">
+    <div class="post-meta">
+      <a href="{% url 'blog' %}" class="back-link">&larr; Back to Journal</a>
+      {% if post.published_at or post.date %}
+        <span class="meta-separator">&bull;</span>
+        <time datetime="{{ post.published_at|default:post.date|date:'Y-m-d' }}" class="post-date">
+          {{ post.published_at|default:post.date|date:"F j, Y" }}
+        </time>
+      {% endif %}
+      {% if post.reading_time %}
+        <span class="meta-separator">&bull;</span>
+        <span class="reading-time">{{ post.reading_time }} min read</span>
+      {% endif %}
     </div>
+    
+    <h1 class="post-title">{{ post.title|default:"Untitled Journal Entry" }}</h1>
 
-    <div class="prose">
-      {{ post.content_html|safe }}
+    {% if post.subtitle or post.summary or post.excerpt %}
+      <p class="post-lead">{{ post.subtitle|default:post.summary|default:post.excerpt }}</p>
+    {% endif %}
+
+    {% if post.author %}
+      <div class="post-author">
+        <span class="author-label">Written by</span>
+        <span class="author-name">{{ post.author }}</span>
+      </div>
+    {% endif %}
+  </header>
+
+  {% if post.featured_image %}
+    <figure class="post-cover">
+      <img src="{{ post.featured_image }}" alt="{{ post.title }}" loading="lazy">
+      {% if post.image_caption %}
+        <figcaption>{{ post.image_caption }}</figcaption>
+      {% endif %}
+    </figure>
+  {% endif %}
+
+  <section class="post-content prose journal-prose">
+    {% if post.content %}
+      {{ post.content|safe }}
+    {% elif post.body %}
+      {{ post.body|safe }}
+    {% else %}
+      <p>The night carries soft echoes of unfinished thoughts. Every word written in the stillness offers a quiet shelter for reflection.</p>
+      <p>In this space, we document fragments of memory, observations of quiet wonder, and ideas that linger after the world has fallen asleep.</p>
+    {% endif %}
+  </section>
+
+  <footer class="post-footer">
+    {% if post.tags %}
+      <div class="post-tags">
+        {% for tag in post.tags %}
+          <span class="tag">#{{ tag }}</span>
+        {% endfor %}
+      </div>
+    {% endif %}
+
+    <div class="post-footer-nav">
+      <a href="{% url 'blog' %}" class="btn-secondary">&larr; Return to All Entries</a>
+      <a href="{% url 'contact' %}" class="btn-join">Join the Sanctuary</a>
     </div>
-
-    <section class="cta-center cta-border">
-      <h2>Stay in the loop</h2>
-      <a href="{% url 'contact' %}" class="btn-join-pill">Join Us</a>
-    </section>
-  </article>
-
-  {% include "partials/footer.html" %}
-</div>
+  </footer>
+</article>
+{% include "partials/footer.html" %}
 {% endblock %}
