@@ -1,0 +1,157 @@
+/* Quiet Night Journal CSS Tokens & Utilities */
+:root {
+  /* Dark Base Backgrounds */
+  --nj-bg-void: #05070a;
+  --nj-bg-base: #0a0d14;
+  --nj-bg-surface: #111622;
+  --nj-bg-elevated: #182030;
+  
+  /* Muted Section Tints */
+  --nj-tint-indigo: rgba(30, 41, 59, 0.4);
+  --nj-tint-slate: rgba(15, 23, 42, 0.6);
+  --nj-tint-amber: rgba(45, 30, 18, 0.35);
+  --nj-tint-teal: rgba(13, 43, 44, 0.35);
+  
+  /* Crisp Text & Attention Styles */
+  --nj-text-bright: #ffffff;
+  --nj-text-primary: #f1f5f9;
+  --nj-text-secondary: #94a3b8;
+  --nj-text-muted: #64748b;
+  --nj-text-attention: #f8fafc;
+  --nj-border-subtle: rgba(241, 245, 249, 0.08);
+  --nj-border-attention: rgba(248, 250, 252, 0.25);
+  --nj-glow-attention: rgba(255, 255, 255, 0.12);
+
+  /* Serif Headline Typography Tokens */
+  --nj-font-serif-display: "Fraunces", Georgia, serif;
+  --nj-font-serif-body: "Source Serif 4", Georgia, serif;
+}
+
+/* Serif Headline Typography Utility Classes */
+.nj-headline-xl {
+  font-family: var(--nj-font-serif-display);
+  font-weight: 700;
+  font-size: clamp(2.25rem, 5vw, 3.75rem);
+  line-height: 1.15;
+  letter-spacing: -0.02em;
+  color: var(--nj-text-bright);
+}
+
+.nj-headline-lg {
+  font-family: var(--nj-font-serif-display);
+  font-weight: 600;
+  font-size: clamp(1.75rem, 3.5vw, 2.5rem);
+  line-height: 1.25;
+  color: var(--nj-text-bright);
+}
+
+.nj-headline-md {
+  font-family: var(--nj-font-serif-display);
+  font-weight: 600;
+  font-size: 1.5rem;
+  line-height: 1.35;
+  color: var(--nj-text-primary);
+}
+
+.nj-journal-body {
+  font-family: var(--nj-font-serif-body);
+  font-size: 1.125rem;
+  line-height: 1.8;
+  color: var(--nj-text-secondary);
+}
+
+/* Crisp Text Attention Utilities */
+.nj-attention-card {
+  background: var(--nj-bg-surface);
+  border: 1px solid var(--nj-border-subtle);
+  color: var(--nj-text-primary);
+  transition: border-color 0.3s ease, box-shadow 0.3s ease;
+}
+
+.nj-attention-card:hover,
+.nj-attention-card:focus-within {
+  border-color: var(--nj-border-attention);
+  box-shadow: 0 0 20px var(--nj-glow-attention);
+}
+
+.nj-attention-text {
+  color: var(--nj-text-attention);
+  text-shadow: 0 0 12px rgba(255, 255, 255, 0.15);
+}
+
+/* Section Tint Utilities */
+.nj-tint-section-indigo {
+  background-color: var(--nj-bg-base);
+  background-image: linear-gradient(180deg, var(--nj-tint-indigo), transparent);
+}
+
+.nj-tint-section-slate {
+  background-color: var(--nj-bg-base);
+  background-image: linear-gradient(180deg, var(--nj-tint-slate), transparent);
+}
+
+.nj-tint-section-amber {
+  background-color: var(--nj-bg-base);
+  background-image: linear-gradient(180deg, var(--nj-tint-amber), transparent);
+}
+
+/* Motion Utilities */
+.nj-fade-in {
+  animation: njFadeIn 0.6s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+.nj-slide-up {
+  animation: njSlideUp 0.7s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+.nj-pulse-glow {
+  animation: njPulseGlow 3s ease-in-out infinite alternate;
+}
+
+.nj-hover-lift {
+  transition: transform 0.3s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.nj-hover-lift:hover {
+  transform: translateY(-3px);
+}
+
+/* Keyframes */
+@keyframes njFadeIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes njSlideUp {
+  from {
+    opacity: 0;
+    transform: translateY(16px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes njPulseGlow {
+  from {
+    box-shadow: 0 0 8px rgba(248, 250, 252, 0.05);
+  }
+  to {
+    box-shadow: 0 0 24px rgba(248, 250, 252, 0.18);
+  }
+}
+
+/* Motion Accessibility Overrides */
+@media (prefers-reduced-motion: reduce) {
+  .nj-fade-in,
+  .nj-slide-up,
+  .nj-pulse-glow {
+    animation: none !important;
+  }
+  
+  .nj-hover-lift {
+    transition: none !important;
+    transform: none !important;
+  }
+}
