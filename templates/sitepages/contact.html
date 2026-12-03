@@ -1,80 +1,58 @@
 {% extends "base.html" %}
 {% load static %}
 
-{% block title %}Contact — Join Olife{% endblock %}
-{% block meta_description %}Send a message or subscribe to the Olife newsletter.{% endblock %}
+{% block title %}Contact — Olife{% endblock %}
+{% block meta_description %}Reach out to Olife. Send a message into the night sanctuary or join our quiet community.{% endblock %}
 
 {% block content %}
-<div class="container stack-md">
-  <section class="contact-quote">
-    <h1>“At <span class="brand">Olife</span>, we provide a judgment-free space.”</h1>
-    <div class="rule" style="margin:0 auto"></div>
-  </section>
+<div class="container journal-container">
+  <article class="journal-entry night-journal-hero">
+    <header class="journal-header">
+      <span class="journal-tag">Correspondence</span>
+      <h1 class="journal-title">Reach Out to Olife</h1>
+      <p class="journal-meta">Dispatch · Open Channel</p>
+    </header>
 
-  {% if messages %}
-  <ul class="flash-list">
-    {% for message in messages %}
-    <li class="flash">{{ message }}</li>
-    {% endfor %}
-  </ul>
-  {% endif %}
+    <div class="journal-body">
+      <p class="lead">
+        Have thoughts to share, a story to submit, or questions about the sanctuary? Send a note into the quiet.
+      </p>
 
-  <section class="form-wrap">
-    <div class="form-head">
-      <h3>Send a Message</h3>
-      <p>We value your curiosity</p>
+      {% if messages %}
+        <ul class="flash-list">
+          {% for message in messages %}
+            <li class="flash">{{ message }}</li>
+          {% endfor %}
+        </ul>
+      {% endif %}
+
+      <form method="post" action="{% url 'contact' %}" class="journal-form">
+        {% csrf_token %}
+        <div class="form-group">
+          <label for="id_name">Name or Alias</label>
+          <input type="text" id="id_name" name="name" required placeholder="How should we address you?" class="form-control">
+        </div>
+
+        <div class="form-group">
+          <label for="id_email">Email Address</label>
+          <input type="email" id="id_email" name="email" required placeholder="your.name@domain.com" class="form-control">
+        </div>
+
+        <div class="form-group">
+          <label for="id_subject">Subject</label>
+          <input type="text" id="id_subject" name="subject" required placeholder="Topic of inquiry..." class="form-control">
+        </div>
+
+        <div class="form-group">
+          <label for="id_message">Message</label>
+          <textarea id="id_message" name="message" rows="5" required placeholder="Write your message here..." class="form-control"></textarea>
+        </div>
+
+        <div class="form-actions">
+          <button type="submit" class="btn-join btn-join-lg">Send Message</button>
+        </div>
+      </form>
     </div>
-
-    <form method="post" class="form-grid" novalidate>
-      {% csrf_token %}
-      <input type="hidden" name="form_type" value="contact">
-      <div class="field">
-        <label for="first_name">First Name</label>
-        <input id="first_name" type="text" name="first_name" required placeholder="John">
-      </div>
-      <div class="field">
-        <label for="last_name">Last Name</label>
-        <input id="last_name" type="text" name="last_name" required placeholder="Doe">
-      </div>
-      <div class="field">
-        <label for="email">Email Address</label>
-        <input id="email" type="email" name="email" required placeholder="john@example.com">
-      </div>
-      <div class="field">
-        <label for="phone">Phone (Optional)</label>
-        <input id="phone" type="tel" name="phone" placeholder="+1 …">
-      </div>
-      <div class="field full">
-        <label for="subject">Subject</label>
-        <input id="subject" type="text" name="subject" required placeholder="Deep Questions">
-      </div>
-      <div class="field full">
-        <label for="message">Message</label>
-        <textarea id="message" name="message" rows="5" required placeholder="Share your thoughts..."></textarea>
-      </div>
-      <button type="submit" class="btn-submit">Send Message</button>
-    </form>
-  </section>
-
-  {% if FEATURE_NEWSLETTER %}
-  <form method="post" class="newsletter">
-    {% csrf_token %}
-    <input type="hidden" name="form_type" value="newsletter">
-    <h2>The Newsletter</h2>
-    <p>Subscribe to receive our latest fragments directly in your inbox.</p>
-    <div class="newsletter-row">
-      <input
-        type="email"
-        name="email"
-        required
-        aria-label="Email address for newsletter"
-        placeholder="your@email.com"
-      >
-      <button type="submit">Subscribe</button>
-    </div>
-  </form>
-  {% endif %}
-
-  {% include "partials/footer.html" %}
+  </article>
 </div>
 {% endblock %}
