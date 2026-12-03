@@ -1,24 +1,150 @@
 {% extends "base.html" %}
+{% load static %}
 
-{% block title %}Data Privacy — Olife{% endblock %}
+{% block title %}Privacy Policy — Olife Sanctuary{% endblock %}
+{% block meta_description %}Wave H Privacy Policy for Olife Sanctuary. How we protect your data, creative fragments, and digital presence.{% endblock %}
 
 {% block content %}
-<div class="container">
-  <div class="legal">
-    <h1>Data Privacy</h1>
-    <p>
-      Olife collects contact information you voluntarily submit through our forms (such as name, email,
-      WhatsApp number, and message content) so we can respond to you and share community updates you request.
-    </p>
-    <p>
-      We do not sell your personal information. Form submissions may be processed by Formspree and protected by Google reCAPTCHA.
-      Please review those services’ privacy policies for details on how they handle data.
-    </p>
-    <p>
-      If you want your information removed from our records, contact us through the
-      <a href="{% url 'contact' %}" style="color:#06b6d4">Contact</a> page.
-    </p>
+<section class="privacy-journal-wrapper">
+  <style>
+    .privacy-journal-wrapper {
+      max-width: 52rem;
+      margin: 0 auto;
+      padding: 2.5rem 1.5rem 4rem;
+      font-family: var(--font-body);
+      color: var(--text-secondary);
+    }
+    .journal-meta {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 1px solid var(--border-subtle);
+      padding-bottom: 0.75rem;
+      margin-bottom: 2rem;
+      font-family: var(--font-ui);
+      font-size: 0.8rem;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      color: var(--text-muted);
+    }
+    .journal-badge {
+      background: rgba(46, 196, 182, 0.1);
+      color: var(--accent);
+      padding: 0.2rem 0.6rem;
+      border-radius: 0.25rem;
+      border: 1px solid rgba(46, 196, 182, 0.25);
+    }
+    .journal-header {
+      margin-bottom: 2.5rem;
+    }
+    .journal-header h1 {
+      font-size: 2.25rem;
+      margin: 0 0 0.75rem;
+      line-height: 1.2;
+    }
+    .journal-header .lead {
+      font-size: 1.05rem;
+      color: var(--text-primary);
+      margin: 0;
+    }
+    .journal-grid {
+      display: grid;
+      gap: 1.25rem;
+    }
+    .journal-card {
+      background: var(--bg-raised);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius);
+      padding: 1.25rem 1.5rem;
+    }
+    .journal-card h2 {
+      font-size: 1.2rem;
+      margin: 0 0 0.6rem;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+    .journal-card h2::before {
+      content: "§";
+      color: var(--accent);
+      font-family: var(--font-ui);
+      font-size: 0.95rem;
+    }
+    .journal-card p {
+      margin: 0 0 0.75rem;
+      font-size: 0.925rem;
+      line-height: 1.6;
+    }
+    .journal-card p:last-child {
+      margin-bottom: 0;
+    }
+    .journal-card ul {
+      margin: 0 0 0.75rem 1.25rem;
+      padding: 0;
+      font-size: 0.925rem;
+    }
+    .journal-card li {
+      margin-bottom: 0.35rem;
+    }
+    .journal-footer-note {
+      margin-top: 3rem;
+      padding-top: 1.5rem;
+      border-top: 1px dashed var(--border-subtle);
+      font-size: 0.85rem;
+      color: var(--text-muted);
+      text-align: center;
+    }
+  </style>
+
+  <div class="journal-meta">
+    <span>Night Journal — Ref: WAVE-H-PRIVACY</span>
+    <span class="journal-badge">Effective March 2026</span>
   </div>
-  {% include "partials/footer.html" %}
-</div>
+
+  <div class="journal-header">
+    <h1>Privacy Policy & Data Sanctuary</h1>
+    <p class="lead">At Olife, your imagination and private thoughts are treated as sacred fragments. Wave H establishes our commitment to dense data protection and transparent telemetry.</p>
+  </div>
+
+  <div class="journal-grid">
+    <article class="journal-card">
+      <h2>1. The Sanctuary Promise</h2>
+      <p>We believe personal expression requires absolute trust. Olife does not sell, broker, or monetize your personal information or creative fragments to third-party ad networks.</p>
+    </article>
+
+    <article class="journal-card">
+      <h2>2. Wave H Data Collection</h2>
+      <p>Telemetry gathering is strictly limited to supporting sanctuary operations and service integrity:</p>
+      <ul>
+        <li><strong>Account Credentials:</strong> Email addresses and auth identifiers submitted at sign-up.</li>
+        <li><strong>Creative Fragments:</strong> Content created, saved, or staged within private journal entries.</li>
+        <li><strong>Technical Telemetry:</strong> Anonymized metrics, request timestamps, and basic device headers for reliability.</li>
+      </ul>
+    </article>
+
+    <article class="journal-card">
+      <h2>3. Purpose & Processing</h2>
+      <p>Data collected under Wave H protocols is deployed exclusively to maintain session sync across device endpoints, prevent automated abuse, and gauge system health.</p>
+    </article>
+
+    <article class="journal-card">
+      <h2>4. Storage & Encryption</h2>
+      <p>All stored fragments and user attributes are encrypted at rest with modern cryptographic primitives and transmitted via secure TLS tunnels. Ephemeral access logs purge every 30 days.</p>
+    </article>
+
+    <article class="journal-card">
+      <h2>5. Rights & Erasure</h2>
+      <p>You retain full ownership of your digital footprint. You may request a complete export of your stored fragments or request permanent deletion at any time.</p>
+    </article>
+
+    <article class="journal-card">
+      <h2>6. Privacy Stewards</h2>
+      <p>For inquiries regarding Wave H policies or data governance requests, connect with us via the <a href="{% url 'contact' %}" style="color: var(--accent); text-decoration: underline;">Olife Contact Page</a>.</p>
+    </article>
+  </div>
+
+  <div class="journal-footer-note">
+    Olife Sanctuary Governance &bull; Wave H Protocol &bull; Compact Night-Journal Standard
+  </div>
+</section>
 {% endblock %}
