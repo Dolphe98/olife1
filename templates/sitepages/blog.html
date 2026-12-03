@@ -1,38 +1,151 @@
 {% extends "base.html" %}
 {% load static %}
 
-{% block title %}The Olife Chronicles — Blog{% endblock %}
-{% block meta_description %}An infinite number of unresolved questions—here, we dive deeper into all of them.{% endblock %}
+{% block title %}Night Journal & Blog — Olife{% endblock %}
+{% block meta_description %}Read entries, thoughts, and reflections from the Olife sanctuary.{% endblock %}
 
 {% block content %}
-<div class="container stack-md">
-  <header class="page-hero left">
-    <h1>
-      An infinite number of unresolved questions, unsatisfying answers, incomplete facts, and incomplete laws—
-      <span class="accent">here, we dive deeper into all of them.</span>
-    </h1>
-    <p class="eyebrow">The Olife Chronicles</p>
+<div class="container blog-container">
+  <header class="blog-header">
+    <div class="nj-badge">Night Journal</div>
+    <h1 class="blog-title">Reflections &amp; Logs</h1>
+    <p class="blog-subtitle">Field notes, nocturnal dispatches, and quiet observations from the sanctuary.</p>
   </header>
 
-  <section class="grid-3">
-    {% for post in posts %}
-    <a href="{% url 'blog_post' post.pk %}" class="post-card">
-      <div class="thumb" style="height:16rem">
-        <img src="{% static 'images/' %}{{ post.image }}" alt="{{ post.title }}">
+  <!-- Featured / Recent Entry -->
+  <section class="blog-featured" aria-label="Featured entry">
+    <article class="blog-card blog-card-featured">
+      <div class="blog-card-meta">
+        <span class="blog-tag">Dispatch #042</span>
+        <time datetime="2026-03-28" class="blog-date">March 28, 2026</time>
       </div>
-      <h3 style="font-size:1.25rem">{{ post.title }}</h3>
-      <span class="post-date">{{ post.date_display }}</span>
-    </a>
-    {% empty %}
-    <p>No articles yet.</p>
-    {% endfor %}
+      <h2 class="blog-card-title">
+        <a href="#">Luminous Shadows: Architectural Acoustics in Void Space</a>
+      </h2>
+      <p class="blog-card-excerpt">
+        An investigation into how quiet resonance transforms atmospheric depth across digital and physical sanctuaries after midnight.
+      </p>
+      <div class="blog-card-footer">
+        <span class="blog-author">By Sanctuary Core</span>
+        <a href="#" class="blog-read-more">Read Entry &rarr;</a>
+      </div>
+    </article>
   </section>
 
-  <section class="cta-center cta-border">
-    <h2>Ready to join the brave ones?</h2>
-    <a href="{% url 'contact' %}" class="btn-join-pill">Join Us</a>
+  <!-- Filter / Dense Feed Header -->
+  <div class="blog-filter-bar">
+    <div class="blog-tags">
+      <a href="#" class="tag-pill active">All Logs</a>
+      <a href="#" class="tag-pill">Philosophy</a>
+      <a href="#" class="tag-pill">Acoustics</a>
+      <a href="#" class="tag-pill">Design</a>
+      <a href="#" class="tag-pill">Sanctuary</a>
+    </div>
+    <span class="blog-count">12 Entries</span>
+  </div>
+
+  <!-- Dense Grid Feed -->
+  <section class="blog-grid" aria-label="Journal entries">
+    <article class="blog-card">
+      <div class="blog-card-meta">
+        <span class="blog-tag">Philosophy</span>
+        <time datetime="2026-03-24" class="blog-date">Mar 24</time>
+      </div>
+      <h3 class="blog-card-title">
+        <a href="#">The Art of Intentional Silence</a>
+      </h3>
+      <p class="blog-card-excerpt">
+        Why creating uncluttered spaces for human attention is the core foundation of modern sanctuary design.
+      </p>
+      <div class="blog-card-footer">
+        <span class="blog-reading-time">4 min read</span>
+      </div>
+    </article>
+
+    <article class="blog-card">
+      <div class="blog-card-meta">
+        <span class="blog-tag">Design</span>
+        <time datetime="2026-03-19" class="blog-date">Mar 19</time>
+      </div>
+      <h3 class="blog-card-title">
+        <a href="#">Monolithic UI and Subdued Color Palettes</a>
+      </h3>
+      <p class="blog-card-excerpt">
+        Exploring dark theme design systems, low-contrast subtle borders, and focus state clarity.
+      </p>
+      <div class="blog-card-footer">
+        <span class="blog-reading-time">6 min read</span>
+      </div>
+    </article>
+
+    <article class="blog-card">
+      <div class="blog-card-meta">
+        <span class="blog-tag">Acoustics</span>
+        <time datetime="2026-03-12" class="blog-date">Mar 12</time>
+      </div>
+      <h3 class="blog-card-title">
+        <a href="#">Sub-bass Harmonics &amp; Digital Isolation</a>
+      </h3>
+      <p class="blog-card-excerpt">
+        Frequency modulation techniques used to induce calm focus states during solitary sessions.
+      </p>
+      <div class="blog-card-footer">
+        <span class="blog-reading-time">5 min read</span>
+      </div>
+    </article>
+
+    <article class="blog-card">
+      <div class="blog-card-meta">
+        <span class="blog-tag">Sanctuary</span>
+        <time datetime="2026-03-05" class="blog-date">Mar 05</time>
+      </div>
+      <h3 class="blog-card-title">
+        <a href="#">Building the Olife Monorepo Ecosystem</a>
+      </h3>
+      <p class="blog-card-excerpt">
+        Behind the scenes of our Django modular platform, clean static pipelines, and resilient UI components.
+      </p>
+      <div class="blog-card-footer">
+        <span class="blog-reading-time">8 min read</span>
+      </div>
+    </article>
+
+    <article class="blog-card">
+      <div class="blog-card-meta">
+        <span class="blog-tag">Dispatch</span>
+        <time datetime="2026-02-27" class="blog-date">Feb 27</time>
+      </div>
+      <h3 class="blog-card-title">
+        <a href="#">Night Owls: Productivity Beyond Midnight</a>
+      </h3>
+      <p class="blog-card-excerpt">
+        How nocturnal rhythm patterns shape deep work creative output and technical problem solving.
+      </p>
+      <div class="blog-card-footer">
+        <span class="blog-reading-time">3 min read</span>
+      </div>
+    </article>
+
+    <article class="blog-card">
+      <div class="blog-card-meta">
+        <span class="blog-tag">Philosophy</span>
+        <time datetime="2026-02-18" class="blog-date">Feb 18</time>
+      </div>
+      <h3 class="blog-card-title">
+        <a href="#">Minimalism as a Sanctuary Primitive</a>
+      </h3>
+      <p class="blog-card-excerpt">
+        Stripping down interface clutter to highlight essential creative signals and quiet focus.
+      </p>
+      <div class="blog-card-footer">
+        <span class="blog-reading-time">5 min read</span>
+      </div>
+    </article>
   </section>
 
-  {% include "partials/footer.html" %}
+  <!-- Pagination -->
+  <nav class="blog-pagination" aria-label="Blog pagination">
+    <a href="#" class="btn-join btn-join-lg">Load Older Entries</a>
+  </nav>
 </div>
 {% endblock %}
