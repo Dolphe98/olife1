@@ -1,3 +1,4 @@
+{% load static %}
 <footer class="site-footer">
   <div class="footer-top">
     <a href="{% url 'home' %}" class="footer-brand">OLIFE<span>.</span></a>
@@ -10,6 +11,23 @@
   </div>
   <div class="footer-bottom">
     <p>© 2026 Olife Sanctuary. All rights reserved.</p>
+    <div class="footer-social" aria-label="Social links">
+      <a href="#" aria-label="Follow us on X">
+        <svg fill="currentColor" viewBox="0 0 24 24" aria-hidden="true"><use href="{% static 'img/social-icons.svg' %}#icon-x"></use></svg>
+      </a>
+      <a href="#" aria-label="Follow us on YouTube">
+        <svg fill="currentColor" viewBox="0 0 24 24" aria-hidden="true"><use href="{% static 'img/social-icons.svg' %}#icon-youtube"></use></svg>
+      </a>
+      <a href="#" aria-label="Follow us on TikTok">
+        <svg fill="currentColor" viewBox="0 0 24 24" aria-hidden="true"><use href="{% static 'img/social-icons.svg' %}#icon-tiktok"></use></svg>
+      </a>
+      <a href="#" aria-label="Follow us on Facebook">
+        <svg fill="currentColor" viewBox="0 0 24 24" aria-hidden="true"><use href="{% static 'img/social-icons.svg' %}#icon-facebook"></use></svg>
+      </a>
+      <a href="#" aria-label="Follow us on Instagram">
+        <svg fill="currentColor" viewBox="0 0 24 24" aria-hidden="true"><use href="{% static 'img/social-icons.svg' %}#icon-instagram"></use></svg>
+      </a>
+    </div>
     <div class="footer-legal">
       <a href="{% url 'privacy' %}">Data Privacy</a>
       <a href="{% url 'copyright' %}">Copyright Notice</a>
