@@ -1,23 +1,120 @@
 {% extends "base.html" %}
+{% load static %}
 
-{% block title %}Copyright Notice — Olife{% endblock %}
+{% block title %}Copyright Notice — Olife Sanctuary{% endblock %}
+
+{% block meta_description %}Official copyright notice, intellectual property policies, and content licensing guidelines for Olife Sanctuary.{% endblock %}
 
 {% block content %}
-<div class="container">
-  <div class="legal">
-    <h1>Copyright Notice</h1>
-    <p>
-      © 2026 Olife Sanctuary. All rights reserved. All text, images, fragments, and other materials on this
-      website are protected by copyright unless otherwise noted.
-    </p>
-    <p>
-      You may share links to Olife content. You may not copy, redistribute, or republish substantial portions of
-      the site without prior written permission.
-    </p>
-    <p>
-      For permissions or questions, use the <a href="{% url 'contact' %}" style="color:#06b6d4">Contact</a> page.
-    </p>
+<div class="container" style="max-width: 54rem; padding-top: 2.5rem; padding-bottom: 4rem;">
+  <!-- Journal Entry Metadata Header -->
+  <header style="border-bottom: 1px solid var(--border-subtle); padding-bottom: 1.5rem; margin-bottom: 2rem; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: 1rem;">
+    <div>
+      <div style="font-family: var(--font-ui); font-size: 0.7rem; font-weight: 600; text-transform: uppercase; letter-spacing: 0.15em; color: var(--accent); margin-bottom: 0.4rem; display: flex; align-items: center; gap: 0.5rem;">
+        <span style="display: inline-block; width: 6px; height: 6px; border-radius: 50%; background-color: var(--accent);"></span>
+        POLICY ARCHIVE // DOC-CR-2026
+      </div>
+      <h1 style="font-family: var(--font-display); font-size: clamp(1.85rem, 4vw, 2.75rem); font-weight: 700; color: var(--text-primary); margin: 0; line-height: 1.15;">
+        Copyright Notice
+      </h1>
+    </div>
+    <div style="font-family: var(--font-ui); font-size: 0.75rem; color: var(--text-muted); text-align: right; line-height: 1.4;">
+      <div>LAST REVISED: <span style="color: var(--text-secondary);">2026.01.15</span></div>
+      <div>EFFECTIVE: <span style="color: var(--text-secondary);">IMMEDIATE</span></div>
+    </div>
+  </header>
+
+  <!-- Dense Journal Grid Layout -->
+  <div style="display: grid; gap: 1.5rem;">
+    <!-- Notice Summary Banner -->
+    <div style="background: var(--bg-raised); border: 1px solid var(--border-subtle); border-left: 3px solid var(--accent); border-radius: var(--radius); padding: 1.25rem 1.5rem; font-family: var(--font-body); font-size: 0.95rem; color: var(--text-primary); line-height: 1.6;">
+      <strong style="font-family: var(--font-ui); text-transform: uppercase; font-size: 0.75rem; letter-spacing: 0.08em; color: var(--accent); display: block; margin-bottom: 0.35rem;">
+        Ownership Declaration
+      </strong>
+      All content, original literary works, visual art, digital fragments, designs, audio compositions, and software code published within Olife are protected under domestic and international copyright treaties.
+    </div>
+
+    <!-- Section 1: Scope & Rights -->
+    <section style="background: var(--bg-raised); border: 1px solid var(--border-subtle); border-radius: var(--radius); padding: 1.5rem;">
+      <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 0.75rem; border-bottom: 1px solid rgba(232, 237, 242, 0.05); padding-bottom: 0.5rem;">
+        <h2 style="font-family: var(--font-display); font-size: 1.15rem; color: var(--text-primary); margin: 0;">
+          § 1. Intellectual Property & Original Rights
+        </h2>
+        <span style="font-family: var(--font-ui); font-size: 0.7rem; color: var(--text-muted); background: var(--bg-base); padding: 0.15rem 0.5rem; border-radius: 0.25rem; border: 1px solid var(--border-subtle);">SEC 01</span>
+      </div>
+      <p style="font-family: var(--font-body); font-size: 0.9rem; color: var(--text-secondary); margin: 0 0 0.85rem; line-height: 1.65;">
+        Unless explicitly designated otherwise, all material on this platform—including essays, reflective entries, narrative fragments, brand aesthetics, user interface code, and custom graphics—is © 2026 Olife Sanctuary and its contributing authors. All rights reserved.
+      </p>
+      <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(13rem, 1fr)); gap: 0.75rem; margin-top: 1rem;">
+        <div style="background: var(--bg-base); padding: 0.75rem 1rem; border-radius: 0.35rem; border: 1px solid var(--border-subtle);">
+          <div style="font-family: var(--font-ui); font-size: 0.7rem; color: var(--accent); text-transform: uppercase; letter-spacing: 0.05em; font-weight: 600;">Literary Works</div>
+          <div style="font-family: var(--font-ui); font-size: 0.8rem; color: var(--text-muted); margin-top: 0.2rem;">Articles, fragments, posts, & scripts</div>
+        </div>
+        <div style="background: var(--bg-base); padding: 0.75rem 1rem; border-radius: 0.35rem; border: 1px solid var(--border-subtle);">
+          <div style="font-family: var(--font-ui); font-size: 0.7rem; color: var(--accent); text-transform: uppercase; letter-spacing: 0.05em; font-weight: 600;">Visual Assets</div>
+          <div style="font-family: var(--font-ui); font-size: 0.8rem; color: var(--text-muted); margin-top: 0.2rem;">Logos, UI design, illustrations, & media</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Section 2: Permitted & Prohibited Uses -->
+    <section style="background: var(--bg-raised); border: 1px solid var(--border-subtle); border-radius: var(--radius); padding: 1.5rem;">
+      <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 0.75rem; border-bottom: 1px solid rgba(232, 237, 242, 0.05); padding-bottom: 0.5rem;">
+        <h2 style="font-family: var(--font-display); font-size: 1.15rem; color: var(--text-primary); margin: 0;">
+          § 2. Permitted Citation & Restrictions
+        </h2>
+        <span style="font-family: var(--font-ui); font-size: 0.7rem; color: var(--text-muted); background: var(--bg-base); padding: 0.15rem 0.5rem; border-radius: 0.25rem; border: 1px solid var(--border-subtle);">SEC 02</span>
+      </div>
+      <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr)); gap: 1rem;">
+        <div style="background: rgba(46, 196, 182, 0.04); border: 1px solid rgba(46, 196, 182, 0.2); border-radius: 0.35rem; padding: 1rem;">
+          <h3 style="font-family: var(--font-ui); font-size: 0.8rem; text-transform: uppercase; letter-spacing: 0.05em; color: var(--accent); margin: 0 0 0.5rem; display: flex; align-items: center; gap: 0.4rem;">
+            ✓ Permitted Uses
+          </h3>
+          <ul style="margin: 0; padding-left: 1.2rem; font-family: var(--font-body); font-size: 0.85rem; color: var(--text-secondary); line-height: 1.6;">
+            <li>Brief quotations for academic, critique, or commentary purposes with direct attribution.</li>
+            <li>Sharing canonical page URLs on social media or personal digital journals.</li>
+            <li>Personal offline reading and indexing.</li>
+          </ul>
+        </div>
+        <div style="background: rgba(214, 69, 69, 0.04); border: 1px solid rgba(214, 69, 69, 0.2); border-radius: 0.35rem; padding: 1rem;">
+          <h3 style="font-family: var(--font-ui); font-size: 0.8rem; text-transform: uppercase; letter-spacing: 0.05em; color: var(--danger); margin: 0 0 0.5rem; display: flex; align-items: center; gap: 0.4rem;">
+            ✕ Prohibited Uses
+          </h3>
+          <ul style="margin: 0; padding-left: 1.2rem; font-family: var(--font-body); font-size: 0.85rem; color: var(--text-secondary); line-height: 1.6;">
+            <li>Full republication or automated scraping without express written permission.</li>
+            <li>Commercial syndication or monetization of Olife creative assets.</li>
+            <li>Inclusion in machine learning datasets without prior licensing agreement.</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- Section 3: DMCA / Infringement Notices -->
+    <section style="background: var(--bg-raised); border: 1px solid var(--border-subtle); border-radius: var(--radius); padding: 1.5rem;">
+      <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 0.75rem; border-bottom: 1px solid rgba(232, 237, 242, 0.05); padding-bottom: 0.5rem;">
+        <h2 style="font-family: var(--font-display); font-size: 1.15rem; color: var(--text-primary); margin: 0;">
+          § 3. Copyright Inquiries & Takedowns
+        </h2>
+        <span style="font-family: var(--font-ui); font-size: 0.7rem; color: var(--text-muted); background: var(--bg-base); padding: 0.15rem 0.5rem; border-radius: 0.25rem; border: 1px solid var(--border-subtle);">SEC 03</span>
+      </div>
+      <p style="font-family: var(--font-body); font-size: 0.9rem; color: var(--text-secondary); margin: 0 0 1rem; line-height: 1.65;">
+        If you believe any content hosted on Olife infringes upon your copyright, please transmit a formal notification detailing the work, exact URL, and ownership verification to our designated representative.
+      </p>
+      <div style="background: var(--bg-base); border: 1px solid var(--border-subtle); border-radius: 0.35rem; padding: 1rem; font-family: var(--font-ui); font-size: 0.825rem; color: var(--text-muted); display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 1rem;">
+        <div>
+          <div style="color: var(--text-primary); font-weight: 500;">Copyright Agent / Legal Contact</div>
+          <div style="font-size: 0.775rem; color: var(--text-muted); margin-top: 0.2rem;">Olife Sanctuary — Digital Rights Administration</div>
+        </div>
+        <a href="{% url 'contact' %}" style="display: inline-flex; align-items: center; gap: 0.4rem; padding: 0.45rem 0.9rem; background: rgba(46, 196, 182, 0.1); border: 1px solid var(--accent-soft); color: var(--accent); border-radius: 0.25rem; font-size: 0.75rem; font-weight: 600; text-transform: uppercase; letter-spacing: 0.05em;">
+          Submit Inquiry →
+        </a>
+      </div>
+    </section>
+
+    <!-- Footer Seal / Journal Log Stamp -->
+    <div style="text-align: center; padding-top: 1rem; border-top: 1px dashed var(--border-subtle); font-family: var(--font-ui); font-size: 0.725rem; color: var(--text-muted); letter-spacing: 0.08em; text-transform: uppercase;">
+      © 2026 OLIFE SANCTUARY • NIGHT JOURNAL ARCHIVE • ALL RIGHTS RESERVED
+    </div>
   </div>
-  {% include "partials/footer.html" %}
 </div>
 {% endblock %}
