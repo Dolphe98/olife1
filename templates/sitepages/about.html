@@ -1,71 +1,48 @@
 {% extends "base.html" %}
 {% load static %}
 
-{% block title %}The Vision — About Olife{% endblock %}
-{% block meta_description %}Beneath the surface of Olife — the vision of Deroselin Rodolphe.{% endblock %}
+{% block title %}About — Olife{% endblock %}
+{% block meta_description %}Learn about Olife, a sanctuary where imagination and quiet reflection are welcomed and valued.{% endblock %}
 
 {% block content %}
-<div class="container stack-md">
-  <header class="page-hero">
-    <h1>The Vision</h1>
-    <p class="eyebrow">Beneath the surface of Olife</p>
-  </header>
+<div class="container journal-container">
+  <article class="journal-entry night-journal-hero">
+    <header class="journal-header">
+      <span class="journal-tag">Manifesto &amp; Origin</span>
+      <h1 class="journal-title">A Sanctuary for Quiet Thought</h1>
+      <p class="journal-meta">Entry #001 · Est. 2026 · Night Edition</p>
+    </header>
 
-  <section class="about-block">
-    <div class="about-media">
-      <img src="{% static 'images/D.Rodolphe2026good.png' %}" alt="Deroselin Rodolphe" class="gray">
-    </div>
-    <div class="about-copy">
-      <h2>I am Deroselin Rodolphe</h2>
-      <p>
-        We bring you this sanctuary, <span class="bright">Olife</span>: a space where your imagination is welcomed and valued.
-        Here, we let our imagination guide us without judgment. We do not seek final answers; instead, we embrace a state of
-        openness that encourages constant discovery.
+    <div class="journal-body">
+      <p class="lead">
+        Olife was created as an antidote to the endless scroll—a quiet, night-bound digital space dedicated to unhurried reading, reflection, and creative imagination.
       </p>
-      <p>
-        Olife opens the door to infinity—a limitless space where every thought creates new worlds. Within this sanctuary,
-        we allow the universe to show us what truly lies within it. Through this process, we become
-        <span class="cyan-em">antifragile</span>.
-      </p>
-    </div>
-  </section>
 
-  <section class="about-block reverse">
-    <div class="about-media">
-      <img src="{% static 'images/olifeabout2.jpg' %}" alt="Observing the Universe">
-    </div>
-    <div class="about-copy">
-      <p class="quote">"Olife is not just a way to see the universe; it is a way of observing without labeling."</p>
-      <p>
-        We understand that naming limits us, trapping the infinite within our narrow views. We choose to embrace the universe
-        with open hands rather than gripping tightly to fixed definitions. Olife is an effort to reach for what cannot be
-        expressed in words, but instead reveals itself through experience.
-      </p>
-    </div>
-  </section>
+      <section class="journal-section">
+        <h2>Our Philosophy</h2>
+        <p>
+          In a hyper-connected world, deep focus and contemplative writing are rare luxuries. We build tools and spaces that celebrate depth over speed, stillness over noise, and authentic expression over engagement algorithms.
+        </p>
+      </section>
 
-  <section class="about-block">
-    <div class="about-media">
-      <img src="{% static 'images/olifeabout3.jpg' %}" alt="The Open Door">
+      <section class="journal-section">
+        <h2>The Core Pillars</h2>
+        <div class="journal-grid">
+          <div class="journal-card">
+            <h3>I. Quietude</h3>
+            <p>Designed for evening focus with dark, eye-friendly tones and distraction-free layouts.</p>
+          </div>
+          <div class="journal-card">
+            <h3>II. Craftsmanship</h3>
+            <p>Thoughtfully edited fragments, essays, and personal logs preserved with typographic care.</p>
+          </div>
+          <div class="journal-card">
+            <h3>III. Community</h3>
+            <p>A respectful gathering place for thinkers, writers, and dreamers working in the quiet hours.</p>
+          </div>
+        </div>
+      </section>
     </div>
-    <div class="about-copy">
-      <p>
-        In this space, reality, fiction, and spirituality blend as we dive deeper. We explore, we examine, and we ask questions.
-        More importantly, we learn how to ask questions, digging into the foundations of our own curiosity.
-      </p>
-      <p>
-        We believe in seeking help and learning how to ask for it, recognizing that vulnerability connects us to the rest of
-        the universe. In the sanctuary of Olife, the door is always open. The universe constantly speaks to those who have
-        stopped trying to label it, and eventually, we will live our way into the answers.
-      </p>
-    </div>
-  </section>
-
-  <section class="cta-center cta-border">
-    <h2>Step into the unknown</h2>
-    <a href="{% url 'contact' %}" class="btn-join-pill">Join the Sanctuary</a>
-  </section>
-
-  {% include "partials/footer.html" %}
+  </article>
 </div>
 {% endblock %}
