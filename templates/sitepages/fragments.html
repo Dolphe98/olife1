@@ -1,34 +1,137 @@
 {% extends "base.html" %}
 {% load static %}
 
-{% block title %}Fragments — Olife{% endblock %}
-{% block meta_description %}Fragments — an open door to the infinite.{% endblock %}
+{% block title %}Fragments — Olife Night Journal{% endblock %}
+{% block meta_description %}A dense, nocturnal stream of fleeting thoughts, technical musings, and raw reflections.{% endblock %}
 
 {% block content %}
-<div class="container stack-md">
-  <header class="page-hero">
-    <h1>Fragments</h1>
-    <p class="eyebrow">An Open Door to the Infinite</p>
-    <div class="rule"></div>
-  </header>
+<div class="night-journal-container container">
+  <header class="night-journal-header">
+    <div class="night-journal-badge">
+      <span class="status-dot"></span> Night Journal Feed
+    </div>
+    <h1 class="night-journal-title">Fragments</h1>
+    <p class="night-journal-subtitle">
+      Nocturnal signals, raw observations, and unfinished thoughts captured in the quiet hours.
+    </p>
 
-  <section class="frag-grid">
-    {% for fragment in fragments %}
-    <div class="frag-tile">
-      <div class="aspect">
-        <img src="{% static 'images/' %}{{ fragment.image }}" alt="{{ fragment.alt_text }}">
+    <div class="night-journal-controls">
+      <div class="filter-tags" role="navigation" aria-label="Fragment categories">
+        <button type="button" class="tag-pill active">All Streams</button>
+        <button type="button" class="tag-pill">Nocturne</button>
+        <button type="button" class="tag-pill">Architecture</button>
+        <button type="button" class="tag-pill">Philosophies</button>
+        <button type="button" class="tag-pill">Whispers</button>
+      </div>
+      <div class="journal-search-wrap">
+        <input type="search" class="journal-search-input" placeholder="Search fragments..." aria-label="Search fragments">
       </div>
     </div>
-    {% empty %}
-    <p>No fragments yet.</p>
-    {% endfor %}
-  </section>
+  </header>
 
-  <section class="cta-center cta-border">
-    <h2>Ready to join the brave ones?</h2>
-    <a href="{% url 'contact' %}" class="btn-join-pill">Join Us</a>
-  </section>
+  <div class="night-journal-feed dense-feed">
+    {% if fragments %}
+      {% for fragment in fragments %}
+        <article class="journal-card fragment-card">
+          <header class="journal-card-header">
+            <time datetime="{{ fragment.created_at|date:'c' }}" class="journal-date">
+              {{ fragment.created_at|date:"M d, Y · H:i" }}
+            </time>
+            {% if fragment.tag %}
+              <span class="journal-tag">{{ fragment.tag }}</span>
+            {% endif %}
+          </header>
+          
+          <div class="journal-card-body">
+            {% if fragment.title %}
+              <h2 class="journal-entry-title">{{ fragment.title }}</h2>
+            {% endif %}
+            <div class="journal-text">
+              {{ fragment.content|linebreaks }}
+            </div>
+          </div>
 
-  {% include "partials/footer.html" %}
+          <footer class="journal-card-footer">
+            <span class="journal-read-time">{{ fragment.reading_time|default:"1 min read" }}</span>
+            {% if fragment.get_absolute_url %}
+              <a href="{{ fragment.get_absolute_url }}" class="journal-link">Read entry &rarr;</a>
+            {% endif %}
+          </footer>
+        </article>
+      {% endfor %}
+    {% else %}
+      <article class="journal-card fragment-card">
+        <header class="journal-card-header">
+          <time datetime="2026-03-30T03:14:00" class="journal-date">Mar 30, 2026 · 03:14</time>
+          <span class="journal-tag">Nocturne</span>
+        </header>
+        <div class="journal-card-body">
+          <h2 class="journal-entry-title">Resonance in the Dark</h2>
+          <div class="journal-text">
+            <p>The city quiets down after 2 AM. In the stillness, code feels like architecture built out of glass and light. Every function call resonates in the silent stack.</p>
+          </div>
+        </div>
+        <footer class="journal-card-footer">
+          <span class="journal-read-time">1 min read</span>
+          <span class="journal-id">#0482</span>
+        </footer>
+      </article>
+
+      <article class="journal-card fragment-card">
+        <header class="journal-card-header">
+          <time datetime="2026-03-29T23:42:00" class="journal-date">Mar 29, 2026 · 23:42</time>
+          <span class="journal-tag">Architecture</span>
+        </header>
+        <div class="journal-card-body">
+          <h2 class="journal-entry-title">Monolithic Elegance</h2>
+          <div class="journal-text">
+            <p>We split things apart only to spend half our energy connecting them back together. There is profound peace in a well-ordered monolith under a midnight compile.</p>
+          </div>
+        </div>
+        <footer class="journal-card-footer">
+          <span class="journal-read-time">2 min read</span>
+          <span class="journal-id">#0481</span>
+        </footer>
+      </article>
+
+      <article class="journal-card fragment-card">
+        <header class="journal-card-header">
+          <time datetime="2026-03-28T01:05:00" class="journal-date">Mar 28, 2026 · 01:05</time>
+          <span class="journal-tag">Philosophies</span>
+        </header>
+        <div class="journal-card-body">
+          <h2 class="journal-entry-title">The Sanctuary of Solitude</h2>
+          <div class="journal-text">
+            <p>Imagination requires unmonitored space. When the hyper-connected web recedes into night mode, true creative synthesis begins.</p>
+          </div>
+        </div>
+        <footer class="journal-card-footer">
+          <span class="journal-read-time">1 min read</span>
+          <span class="journal-id">#0480</span>
+        </footer>
+      </article>
+
+      <article class="journal-card fragment-card">
+        <header class="journal-card-header">
+          <time datetime="2026-03-26T04:20:00" class="journal-date">Mar 26, 2026 · 04:20</time>
+          <span class="journal-tag">Whispers</span>
+        </header>
+        <div class="journal-card-body">
+          <h2 class="journal-entry-title">Signal in the Static</h2>
+          <div class="journal-text">
+            <p>Extracted a tiny memory fragment from an old terminal log. It felt like uncovering a handwritten marginalia note in a dusty folio.</p>
+          </div>
+        </div>
+        <footer class="journal-card-footer">
+          <span class="journal-read-time">1 min read</span>
+          <span class="journal-id">#0479</span>
+        </footer>
+      </article>
+    {% endif %}
+  </div>
+
+  <footer class="night-journal-pagination">
+    <button type="button" class="btn-journal-more" disabled>End of recent entries</button>
+  </footer>
 </div>
 {% endblock %}
