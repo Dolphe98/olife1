@@ -1351,13 +1351,19 @@ img {
   background: linear-gradient(180deg, transparent, rgba(7, 9, 12, 0.78));
 }
 
-/* Join Us: exact full-screen under Articles. Photos crop to fill the
-   viewport edge-to-edge, then fall into dark toward the center CTA. */
+/* Join Us: exact full-screen under Articles. Gap after Articles is one
+   third of the stack. Photos fill the viewport and fall into dark. */
 .home-join {
   position: relative;
   width: 100vw;
-  margin: 0 calc(50% - 50vw);
+  margin: calc(8rem / 3 - 8rem) calc(50% - 50vw) 0;
   padding: 0;
+}
+
+@media (min-width: 768px) {
+  .home-join {
+    margin-top: calc(12rem / 3 - 12rem);
+  }
 }
 
 .home-join-stage {
