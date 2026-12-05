@@ -1142,12 +1142,37 @@ img {
   transform: scale(1.05);
 }
 
+/* About Us: one third of the usual stack gap under Latest Fragments. Soft teal
+   light so the title and card sit with the About page cyan, not the Fragments warm band. */
+.about-us {
+  margin-top: calc(8rem / 3 - 8rem);
+  background:
+    radial-gradient(ellipse 80% 90% at 50% 0%, rgba(46, 196, 182, 0.14), transparent 68%);
+}
+
+@media (min-width: 768px) {
+  .about-us {
+    margin-top: calc(12rem / 3 - 12rem);
+  }
+}
+
+.about-us .section-title:focus-visible {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 4px;
+}
+
+.about-us .section-title .arrow {
+  color: var(--cyan);
+}
+
 .sanctuary {
   display: flex;
   flex-direction: column;
   align-items: center;
-  background: var(--bg-soft);
-  border: 1px solid var(--border);
+  background:
+    radial-gradient(ellipse 90% 70% at 18% 20%, rgba(46, 196, 182, 0.1), transparent 55%),
+    rgba(20, 26, 34, 0.55);
+  border: 1px solid rgba(46, 196, 182, 0.18);
   border-radius: var(--radius-3xl);
   overflow: hidden;
   box-shadow: 0 25px 50px -12px rgb(0 0 0 / 0.4);
