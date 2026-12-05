@@ -867,7 +867,7 @@ img {
   place-items: center;
   width: calc(100% + 3rem);
   min-height: calc(100svh - 14.5rem);
-  margin: 0 -1.5rem 2.5rem;
+  margin: 0 -1.5rem calc((8rem + 2.5rem) / 3 - 8rem);
   padding: 0.7rem 0.7rem 0.85rem;
   overflow: hidden;
 }
@@ -932,6 +932,7 @@ img {
   .hero-split {
     width: calc(100% + 3rem);
     min-height: calc(100svh - 10rem);
+    margin-bottom: calc((12rem + 2.5rem) / 3 - 12rem);
     padding: 0.85rem;
   }
 
