@@ -1,25 +1,41 @@
 (function () {
-  var toggle = document.getElementById("menu-toggle");
-  var menu = document.getElementById("mobile-menu");
-  var iconOpen = document.getElementById("icon-open");
-  var iconClose = document.getElementById("icon-close");
-  if (!toggle || !menu) return;
+  var toggle = document.getElementById("s1-menu");
+  var sheet = document.getElementById("s1-sheet");
+  if (!toggle || !sheet) return;
+
+  var wide = window.matchMedia("(min-width: 740px)");
+
+  function setOpen(open) {
+    sheet.hidden = !open;
+    toggle.setAttribute("aria-expanded", open ? "true" : "false");
+    toggle.setAttribute("aria-label", open ? "Close menu" : "Open menu");
+  }
 
   toggle.addEventListener("click", function () {
-    var open = menu.classList.toggle("open");
-    toggle.setAttribute("aria-expanded", open ? "true" : "false");
-    toggle.setAttribute("aria-label", open ? "Close Menu" : "Open Menu");
-    if (iconOpen) iconOpen.hidden = open;
-    if (iconClose) iconClose.hidden = !open;
+    setOpen(sheet.hidden);
   });
 
-  menu.querySelectorAll("a").forEach(function (link) {
+  sheet.querySelectorAll("a").forEach(function (link) {
     link.addEventListener("click", function () {
-      menu.classList.remove("open");
-      toggle.setAttribute("aria-expanded", "false");
-      toggle.setAttribute("aria-label", "Open Menu");
-      if (iconOpen) iconOpen.hidden = false;
-      if (iconClose) iconClose.hidden = true;
+      setOpen(false);
     });
   });
+
+  document.addEventListener("keydown", function (event) {
+    if (event.key === "Escape") setOpen(false);
+  });
+
+  document.addEventListener("click", function (event) {
+    if (sheet.hidden) return;
+    if (toggle.contains(event.target) || sheet.contains(event.target)) return;
+    setOpen(false);
+  });
+
+  function closeIfWide(event) {
+    if (event.matches) setOpen(false);
+  }
+
+  if (wide.addEventListener) {
+    wide.addEventListener("change", closeIfWide);
+  }
 })();

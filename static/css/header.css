@@ -1,182 +1,394 @@
-/* Non-sticky top scrolling banner */
-/* Top scrolling announcement banner */
-.top-announcement-banner {
-  background: var(--bg-raised);
-  border-bottom: 1px solid var(--border-subtle);
-  text-align: center;
-  padding: 0.5rem 1rem;
-  font-family: var(--font-ui);
-  font-size: 0.75rem;
-  font-weight: 600;
-  letter-spacing: 0.25em;
-  text-transform: uppercase;
-  color: var(--accent);
-}
+/* Homepage section 1 — scrolling banner, sticky pill, wordmark.
+   The pill is the reusable site header. Banner and wordmark are home-only. */
 
-/* Sticky floating pill navigation header */
-.sticky-pill-header-wrap {
-  position: sticky;
+.s1-skip {
+  position: absolute;
+  left: 0.75rem;
   top: 0.75rem;
-  z-index: 1000;
-  width: 100%;
-  padding: 0 1rem;
-  margin-bottom: 1rem;
+  z-index: 80;
+  transform: translateY(-160%);
+  padding: 0.55rem 0.9rem;
+  border-radius: 999px;
+  background: #1b1612;
+  color: #f4efe6;
+  font-family: var(--font-ui);
+  font-size: 0.8125rem;
+  letter-spacing: 0.04em;
 }
 
-.sticky-pill-nav {
-  max-width: 54rem;
+.s1-skip:focus {
+  transform: none;
+}
+
+.s1-banner {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: calc(100svh - 16.5rem);
+  min-height: calc(100dvh - 16.5rem);
+  padding: clamp(1.75rem, 6vh, 4.5rem) 0.85rem clamp(1.25rem, 4vh, 2.5rem);
+  background:
+    radial-gradient(ellipse 90% 70% at 50% -10%, #fbf7f0 0%, transparent 62%),
+    #f3eee6;
+  color: #1b1612;
+}
+
+.s1-fit {
+  container-type: inline-size;
+  width: min(100%, 76rem);
+  text-align: center;
+}
+
+.s1-display {
+  margin: 0;
+}
+
+.s1-display a {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: 100%;
+  color: inherit;
+  text-decoration: none;
+}
+
+.s1-display a:hover {
+  opacity: 0.78;
+}
+
+.s1-line {
+  display: block;
+  max-width: 100%;
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 12.35cqi;
+  line-height: 0.86;
+  letter-spacing: 0.11em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  animation: s1-rise 0.6s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.s1-line + .s1-line {
+  margin-top: 0.06em;
+  animation-delay: 0.08s;
+}
+
+.s1-horizon {
+  display: block;
+  width: 4.5rem;
+  height: 1px;
+  margin: clamp(1.25rem, 3vh, 2rem) auto 0;
+  background: rgba(27, 22, 18, 0.35);
+}
+
+.s1-nav-wrap {
+  position: sticky;
+  top: 0.65rem;
+  z-index: 60;
+  padding: 0 0.75rem;
+  margin: 0.15rem 0 0.85rem;
+}
+
+.s1-pill {
+  max-width: 72rem;
   margin: 0 auto;
-  background: rgba(20, 26, 34, 0.85);
+  min-height: 3.75rem;
+  padding: 0.4rem 0.45rem 0.4rem 0.7rem;
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  background: rgba(255, 252, 247, 0.94);
+  color: #1b1612;
+  border: 1px solid rgba(27, 22, 18, 0.08);
+  border-radius: 999px;
+  box-shadow:
+    0 1px 0 rgba(255, 255, 255, 0.75) inset,
+    0 14px 36px rgba(12, 9, 6, 0.18);
   backdrop-filter: blur(16px);
   -webkit-backdrop-filter: blur(16px);
-  border: 1px solid var(--border-subtle);
-  border-radius: 9999px;
-  padding: 0.5rem 1.25rem;
+}
+
+.s1-logo {
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  box-shadow: 0 10px 30px -10px rgba(0, 0, 0, 0.5);
-  transition: background-color 0.3s ease, border-color 0.3s ease, box-shadow 0.3s ease;
+  flex: 0 0 auto;
+  border-radius: 0.45rem;
 }
 
-body.light-mood .sticky-pill-nav {
-  background: rgba(255, 255, 255, 0.9);
-  border-color: rgba(15, 23, 42, 0.12);
-  box-shadow: 0 10px 30px -10px rgba(0, 0, 0, 0.1);
-}
-
-body.light-mood {
-  --bg-void: #f8fafc;
-  --bg-base: #f1f5f9;
-  --bg-raised: #ffffff;
-  --text-primary: #0f172a;
-  --text-secondary: #475569;
-  --text-muted: #64748b;
-  --border-subtle: rgba(15, 23, 42, 0.1);
-  --bg: #f8fafc;
-  --text: #475569;
-  --text-bright: #0f172a;
-}
-
-.pill-logo-link {
-  display: flex;
-  align-items: center;
-}
-
-.pill-logo-img {
-  width: 2.25rem;
+.s1-logo img {
+  display: block;
   height: 2.25rem;
-  object-fit: contain;
-  transition: transform 0.2s ease;
+  width: auto;
+  border-radius: 0.4rem;
 }
 
-.pill-logo-link:hover .pill-logo-img {
-  transform: scale(1.05);
-}
-
-.pill-desktop-menu {
+.s1-links {
   display: none;
   align-items: center;
-  gap: 2rem;
+  gap: 0.15rem 1.35rem;
+  margin-left: 0.85rem;
   font-family: var(--font-ui);
-  font-size: 0.8125rem;
-  font-weight: 600;
-  letter-spacing: 0.1em;
+  font-size: 0.78rem;
+  font-weight: 500;
+  letter-spacing: 0.14em;
   text-transform: uppercase;
 }
 
-.pill-desktop-menu a {
-  color: var(--text-secondary);
-  transition: color 0.2s ease;
-}
-
-.pill-desktop-menu a:hover {
-  color: var(--accent);
-}
-
-.pill-right-group {
-  display: flex;
+.s1-links a {
+  display: inline-flex;
   align-items: center;
-  gap: 0.75rem;
+  min-height: 2.75rem;
+  color: rgba(27, 22, 18, 0.62);
 }
 
-.mood-toggle-btn {
-  background: transparent;
-  border: 1px solid var(--border-subtle);
-  color: var(--text-primary);
-  width: 2.25rem;
-  height: 2.25rem;
-  border-radius: 50%;
+.s1-links a:hover,
+.s1-links a[aria-current="page"] {
+  color: #1b1612;
+}
+
+.s1-join {
+  margin-left: auto;
   display: inline-flex;
   align-items: center;
   justify-content: center;
+  gap: 0.4rem;
+  min-height: 2.75rem;
+  padding: 0 1rem;
+  border-radius: 999px;
+  background: #1b1612;
+  color: #f4efe6;
+  font-family: var(--font-ui);
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  box-shadow: 0 6px 16px rgba(27, 22, 18, 0.16);
+  transition: transform 180ms ease, background-color 180ms ease, box-shadow 180ms ease;
+}
+
+.s1-join:hover {
+  background: #2c241e;
+  transform: translateY(-1px);
+  box-shadow: 0 10px 22px rgba(27, 22, 18, 0.22);
+}
+
+.s1-join-arrow {
+  display: inline-block;
+  transition: transform 180ms ease;
+}
+
+.s1-join:hover .s1-join-arrow {
+  transform: translateX(3px);
+}
+
+.s1-menu {
+  appearance: none;
+  flex: 0 0 auto;
+  width: 2.75rem;
+  height: 2.75rem;
+  padding: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 999px;
+  border: 1px solid rgba(27, 22, 18, 0.12);
+  background: transparent;
+  color: #1b1612;
   cursor: pointer;
-  transition: background-color 0.2s ease, transform 0.2s ease;
 }
 
-.mood-toggle-btn:hover {
-  background: rgba(46, 196, 182, 0.12);
-  transform: rotate(15deg);
+.s1-menu svg {
+  width: 1.3rem;
+  height: 1.3rem;
+  display: block;
 }
 
-.mood-icon {
+.s1-menu .s1-icon-close {
+  display: none;
+}
+
+.s1-menu[aria-expanded="true"] .s1-icon-open {
+  display: none;
+}
+
+.s1-menu[aria-expanded="true"] .s1-icon-close {
+  display: block;
+}
+
+.s1-sheet {
+  max-width: 72rem;
+  margin: 0.55rem auto 0;
+  padding: 0.45rem;
+  display: grid;
+  gap: 0.2rem;
+  background: #fffdf8;
+  color: #1b1612;
+  border: 1px solid rgba(27, 22, 18, 0.08);
+  border-radius: 1.35rem;
+  box-shadow: 0 18px 40px rgba(12, 9, 6, 0.18);
+}
+
+.s1-sheet[hidden] {
+  display: none !important;
+}
+
+.s1-sheet a {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 3rem;
+  border-radius: 0.9rem;
+  font-family: var(--font-ui);
+  font-size: 0.84rem;
+  font-weight: 550;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: #1b1612;
+}
+
+.s1-sheet a:hover,
+.s1-sheet a[aria-current="page"] {
+  background: rgba(27, 22, 18, 0.05);
+}
+
+.s1-sheet-join {
+  margin-top: 0.2rem;
+  background: #1b1612;
+  color: #f4efe6 !important;
+}
+
+.s1-sheet-join:hover {
+  background: #2c241e !important;
+}
+
+.s1-brand {
+  padding: 1.35rem 1rem 0.35rem;
+  text-align: center;
+}
+
+.s1-word {
+  display: inline-block;
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: clamp(3rem, 9vw, 5.25rem);
+  line-height: 0.95;
+  letter-spacing: -0.03em;
+  color: #f4efe6;
+  animation: s1-rise 0.7s cubic-bezier(0.16, 1, 0.3, 1) 0.05s both;
+}
+
+.s1-word:hover {
+  color: #fffaf3;
+}
+
+.s1-social {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 0.15rem;
+  margin-top: 0.55rem;
+}
+
+.s1-social a {
+  width: 2.75rem;
+  height: 2.75rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 999px;
+  color: rgba(244, 239, 230, 0.72);
+}
+
+.s1-social a:hover {
+  color: #f4efe6;
+  background: rgba(244, 239, 230, 0.08);
+}
+
+.s1-social-icon {
   width: 1.15rem;
   height: 1.15rem;
+  display: block;
 }
 
-.btn-join-pill {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  padding: 0.45rem 1.15rem;
-  border-radius: 9999px;
-  background: var(--accent);
-  color: #07090c;
-  font-family: var(--font-ui);
-  font-size: 0.8125rem;
-  font-weight: 700;
-  text-transform: uppercase;
-  letter-spacing: 0.08em;
-  transition: background-color 0.2s ease, transform 0.2s ease, box-shadow 0.2s ease;
-  box-shadow: 0 0 12px var(--accent-glow);
+.s1-display a:focus-visible,
+.s1-logo:focus-visible,
+.s1-links a:focus-visible,
+.s1-join:focus-visible,
+.s1-menu:focus-visible,
+.s1-sheet a:focus-visible,
+.s1-word:focus-visible,
+.s1-social a:focus-visible,
+.s1-skip:focus-visible {
+  outline: 2px solid #1a8f85;
+  outline-offset: 3px;
 }
 
-.btn-join-pill:hover {
-  background: #5ad4c8;
-  transform: translateY(-1px);
-  box-shadow: 0 4px 16px rgba(46, 196, 182, 0.35);
+#main-content {
+  scroll-margin-top: 5.75rem;
 }
 
-/* Mobile menu inside sticky pill wrapper */
-.sticky-pill-header-wrap .mobile-menu {
-  max-width: 54rem;
-  margin: 0.5rem auto 0;
-  background: var(--bg-raised);
-  border: 1px solid var(--border-subtle);
-  border-radius: 1rem;
-  padding: 1.25rem;
-  display: none;
-  flex-direction: column;
-  gap: 1rem;
-  text-align: center;
-  box-shadow: 0 10px 25px rgba(0, 0, 0, 0.4);
+body:has(.s1-banner) #main-content > .container {
+  padding-top: 1.35rem;
 }
 
-.sticky-pill-header-wrap .mobile-menu.open {
-  display: flex;
+@keyframes s1-rise {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
 }
 
-.sticky-pill-header-wrap .mobile-menu a {
-  font-family: var(--font-ui);
-  font-size: 0.9375rem;
-  font-weight: 600;
-  letter-spacing: 0.05em;
-  text-transform: uppercase;
-  color: var(--text-primary);
+@media (max-width: 380px) {
+  .s1-logo img {
+    height: 1.9rem;
+  }
+
+  .s1-join {
+    padding: 0 0.75rem;
+    letter-spacing: 0.08em;
+  }
 }
 
-/* Centered Olife Brand Hero Section */
-.brand-hero-section {
-  text-align: center;
-  padding: 1rem 1rem 2rem;
+@media (min-width: 740px) {
+  .s1-nav-wrap {
+    top: 1rem;
+    padding: 0 1.5rem;
+  }
+
+  .s1-links {
+    display: flex;
+  }
+
+  .s1-menu,
+  .s1-sheet {
+    display: none !important;
+  }
+
+  .s1-banner {
+    min-height: calc(100svh - 18rem);
+    min-height: calc(100dvh - 18rem);
+  }
+}
+
+@media (min-width: 768px) {
+  body:has(.s1-banner) #main-content > .container {
+    padding-top: 2rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .s1-line,
+  .s1-word,
+  .s1-join,
+  .s1-join-arrow {
+    animation: none;
+    opacity: 1;
+    transform: none;
+    transition: none;
+  }
 }
