@@ -46,7 +46,7 @@ def home(request):
         "sitepages/home.html",
         {
             "latest_fragments": _published_fragments()[:3],
-            "latest_posts": _published_posts()[:3],
+            "latest_posts": _published_posts()[:6],
         },
     )
 

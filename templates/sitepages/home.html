@@ -67,23 +67,44 @@
     </div>
   </section>
 
-  <section>
+  <section class="latest-articles" aria-labelledby="latest-articles-title">
     <div class="section-title-row">
-      <a href="{% url 'blog' %}" class="section-title">Latest Articles <span class="arrow">→</span></a>
+      <a id="latest-articles-title" href="{% url 'blog' %}" class="section-title">Latest Articles <span class="arrow">→</span></a>
     </div>
-    <div class="grid-3">
-      {% for post in latest_posts %}
-      <a href="{% url 'blog_post' post.pk %}" class="post-card">
-        <div class="thumb">
-          <img src="{% static 'images/' %}{{ post.image }}" alt="{{ post.title }}">
-        </div>
-        <h3>{{ post.title }}</h3>
-        <span class="post-date">{{ post.date_display }}</span>
-      </a>
-      {% empty %}
-      <p>No articles yet.</p>
-      {% endfor %}
+    {% if latest_posts %}
+    <div class="article-marquee">
+      <div class="article-track">
+        <ul class="article-set">
+          {% for post in latest_posts %}
+          <li>
+            <a href="{% url 'blog_post' post.pk %}" class="article-card">
+              <div class="article-card-media">
+                <img src="{% static 'images/' %}{{ post.image }}" alt="{{ post.title }}">
+              </div>
+              <h3>{{ post.title }}</h3>
+              <span class="post-date">{{ post.date_display }}</span>
+            </a>
+          </li>
+          {% endfor %}
+        </ul>
+        <ul class="article-set" aria-hidden="true">
+          {% for post in latest_posts %}
+          <li>
+            <a href="{% url 'blog_post' post.pk %}" class="article-card" tabindex="-1">
+              <div class="article-card-media">
+                <img src="{% static 'images/' %}{{ post.image }}" alt="">
+              </div>
+              <h3>{{ post.title }}</h3>
+              <span class="post-date">{{ post.date_display }}</span>
+            </a>
+          </li>
+          {% endfor %}
+        </ul>
+      </div>
     </div>
+    {% else %}
+    <p>No articles yet.</p>
+    {% endif %}
     <div class="cta-center">
       <a href="{% url 'contact' %}" class="btn-join-pill">Join Us</a>
     </div>
