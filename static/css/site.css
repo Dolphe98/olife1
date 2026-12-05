@@ -415,6 +415,20 @@ img {
   color: var(--text-primary);
 }
 
+@media (min-width: 768px) {
+  .site-wordmark {
+    padding: 0.85rem 1.2vw 0.25rem;
+    font-size: 6.65vw;
+    line-height: 0.9;
+    letter-spacing: 0.04em;
+    white-space: nowrap;
+  }
+
+  .site-wordmark br {
+    display: none;
+  }
+}
+
 .site-wordmark:hover {
   color: var(--cyan-bright);
 }
