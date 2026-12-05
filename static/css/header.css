@@ -1,0 +1,182 @@
+/* Non-sticky top scrolling banner */
+/* Top scrolling announcement banner */
+.top-announcement-banner {
+  background: var(--bg-raised);
+  border-bottom: 1px solid var(--border-subtle);
+  text-align: center;
+  padding: 0.5rem 1rem;
+  font-family: var(--font-ui);
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.25em;
+  text-transform: uppercase;
+  color: var(--accent);
+}
+
+/* Sticky floating pill navigation header */
+.sticky-pill-header-wrap {
+  position: sticky;
+  top: 0.75rem;
+  z-index: 1000;
+  width: 100%;
+  padding: 0 1rem;
+  margin-bottom: 1rem;
+}
+
+.sticky-pill-nav {
+  max-width: 54rem;
+  margin: 0 auto;
+  background: rgba(20, 26, 34, 0.85);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border: 1px solid var(--border-subtle);
+  border-radius: 9999px;
+  padding: 0.5rem 1.25rem;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  box-shadow: 0 10px 30px -10px rgba(0, 0, 0, 0.5);
+  transition: background-color 0.3s ease, border-color 0.3s ease, box-shadow 0.3s ease;
+}
+
+body.light-mood .sticky-pill-nav {
+  background: rgba(255, 255, 255, 0.9);
+  border-color: rgba(15, 23, 42, 0.12);
+  box-shadow: 0 10px 30px -10px rgba(0, 0, 0, 0.1);
+}
+
+body.light-mood {
+  --bg-void: #f8fafc;
+  --bg-base: #f1f5f9;
+  --bg-raised: #ffffff;
+  --text-primary: #0f172a;
+  --text-secondary: #475569;
+  --text-muted: #64748b;
+  --border-subtle: rgba(15, 23, 42, 0.1);
+  --bg: #f8fafc;
+  --text: #475569;
+  --text-bright: #0f172a;
+}
+
+.pill-logo-link {
+  display: flex;
+  align-items: center;
+}
+
+.pill-logo-img {
+  width: 2.25rem;
+  height: 2.25rem;
+  object-fit: contain;
+  transition: transform 0.2s ease;
+}
+
+.pill-logo-link:hover .pill-logo-img {
+  transform: scale(1.05);
+}
+
+.pill-desktop-menu {
+  display: none;
+  align-items: center;
+  gap: 2rem;
+  font-family: var(--font-ui);
+  font-size: 0.8125rem;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+.pill-desktop-menu a {
+  color: var(--text-secondary);
+  transition: color 0.2s ease;
+}
+
+.pill-desktop-menu a:hover {
+  color: var(--accent);
+}
+
+.pill-right-group {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.mood-toggle-btn {
+  background: transparent;
+  border: 1px solid var(--border-subtle);
+  color: var(--text-primary);
+  width: 2.25rem;
+  height: 2.25rem;
+  border-radius: 50%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: background-color 0.2s ease, transform 0.2s ease;
+}
+
+.mood-toggle-btn:hover {
+  background: rgba(46, 196, 182, 0.12);
+  transform: rotate(15deg);
+}
+
+.mood-icon {
+  width: 1.15rem;
+  height: 1.15rem;
+}
+
+.btn-join-pill {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0.45rem 1.15rem;
+  border-radius: 9999px;
+  background: var(--accent);
+  color: #07090c;
+  font-family: var(--font-ui);
+  font-size: 0.8125rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  transition: background-color 0.2s ease, transform 0.2s ease, box-shadow 0.2s ease;
+  box-shadow: 0 0 12px var(--accent-glow);
+}
+
+.btn-join-pill:hover {
+  background: #5ad4c8;
+  transform: translateY(-1px);
+  box-shadow: 0 4px 16px rgba(46, 196, 182, 0.35);
+}
+
+/* Mobile menu inside sticky pill wrapper */
+.sticky-pill-header-wrap .mobile-menu {
+  max-width: 54rem;
+  margin: 0.5rem auto 0;
+  background: var(--bg-raised);
+  border: 1px solid var(--border-subtle);
+  border-radius: 1rem;
+  padding: 1.25rem;
+  display: none;
+  flex-direction: column;
+  gap: 1rem;
+  text-align: center;
+  box-shadow: 0 10px 25px rgba(0, 0, 0, 0.4);
+}
+
+.sticky-pill-header-wrap .mobile-menu.open {
+  display: flex;
+}
+
+.sticky-pill-header-wrap .mobile-menu a {
+  font-family: var(--font-ui);
+  font-size: 0.9375rem;
+  font-weight: 600;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: var(--text-primary);
+}
+
+/* Centered Olife Brand Hero Section */
+.brand-hero-section {
+  text-align: center;
+  padding: 1rem 1rem 2rem;
+}
