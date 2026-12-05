@@ -107,9 +107,23 @@
     {% endif %}
   </section>
 
-  <div class="cta-center home-join">
-    <a href="{% url 'contact' %}" class="btn-join-pill">Join Us</a>
-  </div>
+  <section class="home-join" aria-labelledby="home-join-title">
+    <div class="home-join-stage">
+      <div class="home-join-images" aria-hidden="true">
+        <img src="{% static 'images/join-path-light.jpg' %}" alt="" class="home-join-photo home-join-photo-1">
+        <img src="{% static 'images/join-hands-rise.jpg' %}" alt="" class="home-join-photo home-join-photo-2">
+        <img src="{% static 'images/join-sunrise-walk.jpg' %}" alt="" class="home-join-photo home-join-photo-3">
+        <img src="{% static 'images/join-open-road.jpg' %}" alt="" class="home-join-photo home-join-photo-4">
+      </div>
+      <div class="home-join-panel">
+        <h2 id="home-join-title">
+          <a href="{% url 'contact' %}">Join Us</a>
+        </h2>
+        <p class="home-join-line">If this path is calling you, come sit with us.</p>
+        <a href="{% url 'contact' %}" class="btn-join-stage">Join Us</a>
+      </div>
+    </div>
+  </section>
 
   {% include "partials/footer.html" %}
 </div>
