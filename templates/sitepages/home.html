@@ -51,40 +51,14 @@
     {% endif %}
   </section>
 
-  <section class="sanctuary" aria-labelledby="sanctuary-title">
-    <div class="sanctuary-stage">
-      <div class="sanctuary-side sanctuary-side-left">
-        <a class="sanctuary-tile tile-portrait" href="{% url 'about' %}">
-          <img src="{% static 'images/D.Rodolphe2026good.png' %}" alt="Deroselin Rodolphe">
-        </a>
-        <a class="sanctuary-tile tile-walk" href="{% url 'about' %}">
-          <img src="{% static 'images/sanctuary-walk.jpg' %}" alt="Friends standing together in warm evening light">
-        </a>
-        <a class="sanctuary-tile tile-woods" href="{% url 'about' %}">
-          <img src="{% static 'images/sanctuary-woods.jpg' %}" alt="A quiet path through sunlit trees">
-        </a>
-      </div>
-
-      <div class="sanctuary-center">
-        <div class="sanctuary-copy">
-          <h2 id="sanctuary-title"><a href="{% url 'about' %}">I am <span>Deroselin Rodolphe</span></a></h2>
-          <p>We bring you this sanctuary, <strong>Olife</strong>: a space where your imagination is welcomed and valued.</p>
-          <a href="{% url 'about' %}" class="sanctuary-cta">Read More <span aria-hidden="true">→</span></a>
-        </div>
-        <p class="sanctuary-note"><a href="{% url 'about' %}">💖 A safe space for your imagination.</a></p>
-      </div>
-
-      <div class="sanctuary-side sanctuary-side-right">
-        <a class="sanctuary-tile tile-friends" href="{% url 'about' %}">
-          <img src="{% static 'images/sanctuary-friends.jpg' %}" alt="Friends sitting arm in arm by the water">
-        </a>
-        <a class="sanctuary-tile tile-sunset" href="{% url 'about' %}">
-          <img src="{% static 'images/sanctuary-grass.jpg' %}" alt="Three friends watching a warm sunset">
-        </a>
-        <a class="sanctuary-tile tile-lake" href="{% url 'about' %}">
-          <img src="{% static 'images/sanctuary-lake.jpg' %}" alt="A quiet boat on a mountain lake">
-        </a>
-      </div>
+  <section class="sanctuary">
+    <div class="sanctuary-photo">
+      <img src="{% static 'images/D.Rodolphe2026good.png' %}" alt="Deroselin Rodolphe">
+    </div>
+    <div class="sanctuary-copy">
+      <h2>I am <span>Deroselin Rodolphe</span></h2>
+      <p>We bring you this sanctuary, <strong>Olife</strong>: a space where your imagination is welcomed and valued.</p>
+      <a href="{% url 'about' %}" class="link-more">Read More <span>→</span></a>
     </div>
   </section>
 
