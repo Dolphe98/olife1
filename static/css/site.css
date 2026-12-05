@@ -1142,8 +1142,7 @@ img {
   transform: scale(1.05);
 }
 
-/* Sanctuary intro: a lit collage under Latest Fragments. The welcome in the
-   line is the light; the pictures keep the night in the frame. */
+/* Sanctuary intro: warm cream, one white card, pictures of people and quiet places. */
 .sanctuary {
   position: relative;
   width: 100vw;
@@ -1151,9 +1150,7 @@ img {
   margin-left: calc(50% - 50vw);
   min-height: 100svh;
   overflow: hidden;
-  background:
-    radial-gradient(ellipse 72% 58% at 50% 46%, #fffaf4 0%, rgba(255, 250, 244, 0.55) 42%, transparent 70%),
-    linear-gradient(180deg, var(--bg) 0%, #f3ece1 6%, #f7f1e7 40%, #f6f0e6 94%, var(--bg) 100%);
+  background: #f5f2eb;
 }
 
 @media (min-width: 768px) {
@@ -1163,37 +1160,53 @@ img {
 }
 
 .sanctuary-stage {
-  position: relative;
   display: flex;
-  align-items: center;
-  justify-content: center;
+  flex-direction: column;
+  gap: 1.15rem;
   min-height: 100svh;
-  padding: 0.85rem 0.7rem;
+  padding: 1.15rem 0.9rem 1.8rem;
+  justify-content: center;
+}
+
+.sanctuary-side-left {
+  display: grid;
+  grid-template-columns: 1.35fr 0.95fr;
+  grid-template-rows: 8rem 7.2rem;
+  gap: 0.7rem;
+}
+
+.sanctuary-side-right {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.7rem;
+}
+
+.sanctuary-center {
+  position: relative;
+  z-index: 3;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
 }
 
 .sanctuary-copy {
-  position: relative;
-  z-index: 3;
-  width: min(100% - 0.4rem, 22.5rem);
+  width: min(100%, 26rem);
   margin: 0;
-  padding: 1.25rem 1.05rem 1.15rem;
+  padding: 1.55rem 1.2rem 1.4rem;
   text-align: center;
-  border-radius: 1.45rem;
-  border: 1px solid rgba(255, 252, 248, 0.9);
-  background:
-    radial-gradient(ellipse 90% 70% at 50% 0%, rgba(255, 236, 210, 0.85), transparent 62%),
-    #fffdf9;
-  box-shadow: 0 18px 40px rgba(62, 42, 24, 0.14);
-  animation: sanctuary-card 6.5s ease-in-out infinite;
+  background: #fff;
+  border-radius: 24px;
+  box-shadow: 0 20px 50px rgba(62, 48, 32, 0.12);
 }
 
 .sanctuary-copy h2 {
   margin: 0 0 0.85rem;
-  font-size: clamp(1.55rem, 6.2vw, 1.9rem);
+  font-family: var(--font-display);
+  font-size: clamp(1.85rem, 7.4vw, 2.35rem);
   font-weight: 700;
-  line-height: 1.12;
-  letter-spacing: -0.02em;
-  color: #1c1612;
+  line-height: 1.08;
+  letter-spacing: -0.025em;
+  color: #1a1612;
 }
 
 .sanctuary-copy h2 a {
@@ -1202,266 +1215,286 @@ img {
 
 .sanctuary-copy h2 a:hover,
 .sanctuary-copy h2 a:focus-visible {
-  color: #0f766e;
+  color: #5c4a38;
 }
 
 .sanctuary-copy h2 a:focus-visible {
-  outline: 2px solid #0f766e;
+  outline: 2px solid #1a1612;
   outline-offset: 4px;
   border-radius: 0.3rem;
 }
 
-.sanctuary-copy h2 span {
-  color: #0f766e;
-}
-
 .sanctuary-copy p {
-  margin: 0 0 1.1rem;
-  font-size: 1.02rem;
+  margin: 0 0 1.2rem;
+  font-family: var(--font-ui);
+  font-size: 1rem;
   font-weight: 400;
-  line-height: 1.55;
+  line-height: 1.6;
   color: #4a433c;
 }
 
 .sanctuary-copy p strong {
-  color: #1c1612;
+  color: #1a1612;
   font-weight: 600;
 }
 
-.sanctuary-copy .link-more {
-  color: #0f766e;
-  border-bottom-color: rgba(15, 118, 110, 0.45);
+.sanctuary-cta {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.45rem;
+  min-height: 2.85rem;
+  padding: 0.75rem 1.45rem;
+  border-radius: 999px;
+  background: #1c1917;
+  color: #fff;
+  font-family: var(--font-ui);
+  font-size: 0.78rem;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  transition: background 0.2s ease, transform 0.2s ease;
 }
 
-.sanctuary-copy .link-more:hover,
-.sanctuary-copy .link-more:focus-visible {
-  color: #115e59;
-  border-bottom-color: #115e59;
+.sanctuary-cta:hover {
+  background: #000;
+  color: #fff;
+  transform: translateY(-2px);
 }
 
-.sanctuary-copy .link-more:focus-visible {
-  outline: 2px solid #0f766e;
-  outline-offset: 4px;
+.sanctuary-cta:focus-visible {
+  outline: 2px solid #1c1917;
+  outline-offset: 3px;
+}
+
+.sanctuary-note {
+  margin: 0.85rem 0 0;
+  text-align: center;
+  font-family: var(--font-ui);
+  font-size: 0.84rem;
+  line-height: 1.4;
+  color: #6d645b;
+}
+
+.sanctuary-note a {
+  color: inherit;
+}
+
+.sanctuary-note a:hover,
+.sanctuary-note a:focus-visible {
+  color: #1a1612;
+}
+
+.sanctuary-note a:focus-visible {
+  outline: 2px solid #1a1612;
+  outline-offset: 3px;
+  border-radius: 0.25rem;
 }
 
 .sanctuary-tile {
-  --tilt: -3deg;
-  --dx: 0px;
-  --dy: -16px;
-  --spin: 2deg;
-  position: absolute;
+  --lift: -8px;
+  --tilt: 0deg;
+  position: relative;
   display: block;
+  min-width: 0;
   overflow: hidden;
   border-radius: 1.15rem;
-  border: 1px solid rgba(255, 252, 248, 0.55);
-  box-shadow: 0 16px 32px rgba(48, 32, 18, 0.22);
-  z-index: 1;
-  transform: rotate(var(--tilt));
-  animation: sanctuary-drift 7.2s ease-in-out infinite;
+  box-shadow: 0 14px 30px rgba(62, 46, 28, 0.16);
+  animation: sanctuary-float 9s ease-in-out infinite;
 }
 
 .sanctuary-tile img {
   width: 100%;
   height: 100%;
   object-fit: cover;
-  animation: sanctuary-breathe 11s ease-in-out infinite alternate;
+  transition: transform 0.45s ease;
 }
 
 .sanctuary-tile:hover,
 .sanctuary-tile:focus-visible {
-  z-index: 6;
+  z-index: 4;
   animation-play-state: paused;
 }
 
 .sanctuary-tile:hover img,
 .sanctuary-tile:focus-visible img {
-  animation-play-state: paused;
-  transform: scale(1.07);
+  transform: scale(1.05);
 }
 
 .sanctuary-tile:focus-visible {
-  outline: 3px solid #0f766e;
+  outline: 2px solid #1a1612;
   outline-offset: 3px;
 }
 
 .tile-portrait {
-  left: 0.45rem;
-  bottom: 12%;
-  width: 58%;
-  height: 22%;
-  --tilt: -4deg;
-  --dy: -16px;
-  --spin: 1.6deg;
-  animation-duration: 6.2s;
+  grid-row: 1 / span 2;
+  min-height: 15.9rem;
+  animation-duration: 8.6s;
 }
 
 .tile-portrait img {
-  height: 168%;
-  object-position: 34% top;
-  transform-origin: 34% 18%;
+  height: 158%;
+  object-position: 38% top;
 }
 
-.tile-door {
-  left: 0.55rem;
-  top: 2.5rem;
-  width: 48%;
-  height: 22%;
-  --tilt: 3.5deg;
-  --dx: 5px;
-  --dy: 15px;
-  --spin: -2deg;
-  animation-duration: 7.4s;
-  animation-delay: -1.6s;
+.tile-walk {
+  min-height: 8rem;
+  --lift: 7px;
+  animation-duration: 10s;
+  animation-delay: -2s;
 }
 
-.tile-door img { object-position: 50% 42%; }
+.tile-walk img { object-position: center 42%; }
 
-.tile-galaxy {
-  right: 0.55rem;
-  top: 3rem;
-  width: 40%;
-  height: 19%;
-  --tilt: -2.5deg;
-  --dy: -20px;
-  --spin: 2.4deg;
-  animation-duration: 8.1s;
-  animation-delay: -3.1s;
-}
-
-.tile-galaxy img { object-position: 50% 44%; }
-
-.tile-book {
-  right: 0.65rem;
-  top: 24%;
-  width: 34%;
-  height: 15%;
+.tile-woods {
+  min-height: 7.2rem;
+  margin-top: -0.85rem;
+  margin-left: -0.8rem;
   z-index: 2;
-  --tilt: 5deg;
-  --dx: -7px;
-  --dy: 12px;
-  --spin: -2.2deg;
-  animation-duration: 6.8s;
-  animation-delay: -2.2s;
+  --lift: -6px;
+  animation-duration: 11s;
+  animation-delay: -4s;
 }
 
-.tile-book img { object-position: 50% 62%; }
+.tile-woods img { object-position: center 62%; }
 
-.tile-still {
-  right: 0.45rem;
-  bottom: 16%;
-  width: 40%;
-  height: 19%;
-  --tilt: 3deg;
-  --dy: -17px;
-  --spin: 2deg;
-  animation-duration: 7.8s;
-  animation-delay: -4.1s;
+.tile-friends {
+  grid-column: 1 / -1;
+  height: 9.4rem;
+  --lift: -7px;
+  animation-duration: 9.4s;
+  animation-delay: -1s;
 }
 
-.tile-still img {
-  height: 185%;
-  object-position: center top;
-  transform-origin: center 12%;
+.tile-friends img { object-position: center 58%; }
+
+.tile-sunset {
+  height: 8rem;
+  --lift: 8px;
+  animation-duration: 10.5s;
+  animation-delay: -3.2s;
 }
 
-.tile-horizon {
-  right: 7%;
-  bottom: 6.5%;
-  width: 36%;
-  height: 15%;
-  z-index: 4;
-  --tilt: -5deg;
-  --dx: 8px;
-  --dy: 14px;
-  --spin: 2.2deg;
-  animation-duration: 9s;
-  animation-delay: -2.6s;
+.tile-sunset img { object-position: center 40%; }
+
+.tile-lake {
+  height: 8rem;
+  margin-left: -0.7rem;
+  z-index: 2;
+  --lift: -6px;
+  animation-duration: 8.8s;
+  animation-delay: -5s;
 }
 
-.tile-horizon img { object-position: 50% 12%; }
+.tile-lake img { object-position: center 46%; }
 
-@keyframes sanctuary-drift {
-  0%, 100% { transform: translate3d(0, 0, 0) rotate(var(--tilt)); }
-  50% { transform: translate3d(var(--dx), var(--dy), 0) rotate(calc(var(--tilt) + var(--spin))); }
+@keyframes sanctuary-float {
+  0%, 100% { transform: translateY(0) rotate(var(--tilt)); }
+  50% { transform: translateY(var(--lift)) rotate(var(--tilt)); }
 }
 
-@keyframes sanctuary-breathe {
-  from { transform: scale(1); }
-  to { transform: scale(1.09); }
+@keyframes sanctuary-rise {
+  from { opacity: 0; transform: translateY(22px); }
+  to { opacity: 1; transform: translateY(0); }
 }
 
-@keyframes sanctuary-card {
-  0%, 100% { transform: translateY(0); }
-  50% { transform: translateY(-8px); }
+@supports (animation-timeline: view()) {
+  .sanctuary-copy {
+    animation: sanctuary-rise linear both;
+    animation-timeline: view();
+    animation-range: entry 8% cover 42%;
+  }
+}
+
+@supports not (animation-timeline: view()) {
+  .sanctuary-copy {
+    animation: sanctuary-rise 0.85s ease both;
+  }
 }
 
 @media (min-width: 768px) {
   .sanctuary-stage {
+    display: grid;
+    grid-template-columns: minmax(0, 1.05fr) minmax(17.5rem, 26rem) minmax(0, 1.05fr);
+    align-items: center;
+    gap: 1.15rem;
     min-height: calc(100svh - 1rem);
-    padding: 2.5rem 1rem;
+    padding: 2.2rem 1.4rem;
+  }
+
+  .sanctuary-side {
+    position: relative;
+    display: block;
+    height: min(72vh, 34rem);
+    min-height: 26rem;
+  }
+
+  .sanctuary-side .sanctuary-tile {
+    position: absolute;
+    margin: 0;
+    min-height: 0;
   }
 
   .sanctuary-copy {
-    width: min(32rem, 40vw);
-    padding: 2.2rem 2rem 1.8rem;
+    padding: 2.3rem 1.8rem 1.9rem;
   }
 
   .sanctuary-copy h2 {
-    font-size: clamp(2rem, 3vw, 2.55rem);
+    font-size: clamp(2.15rem, 2.8vw, 2.7rem);
   }
 
   .sanctuary-copy p {
-    font-size: 1.2rem;
+    font-size: 1.05rem;
   }
 
   .tile-portrait {
-    left: 1.4%;
-    top: 14%;
-    bottom: auto;
-    width: 23%;
-    height: 68%;
+    left: 0;
+    top: 7%;
+    width: 72%;
+    height: 82%;
   }
 
-  .tile-door {
-    left: 18%;
-    top: 3%;
-    width: 15%;
-    height: 28%;
-    z-index: 2;
-  }
-
-  .tile-book {
-    left: 5%;
-    right: auto;
-    top: auto;
-    bottom: 4%;
-    width: 18%;
-    height: 24%;
-    z-index: 4;
-  }
-
-  .tile-galaxy {
-    right: 2%;
-    top: 4%;
-    width: 23%;
+  .tile-walk {
+    right: 0;
+    top: 0;
+    width: 48%;
     height: 34%;
-  }
-
-  .tile-still {
-    right: 8%;
-    top: 34%;
-    bottom: auto;
-    width: 16%;
-    height: 26%;
     z-index: 2;
+    --tilt: 2deg;
   }
 
-  .tile-horizon {
+  .tile-woods {
     right: 3%;
-    bottom: 5%;
-    width: 21%;
-    height: 28%;
-    z-index: 4;
+    bottom: 0;
+    width: 50%;
+    height: 32%;
+    z-index: 2;
+    --tilt: -1.5deg;
+  }
+
+  .tile-friends {
+    left: 0;
+    top: 0;
+    width: 62%;
+    height: 40%;
+  }
+
+  .tile-sunset {
+    right: 0;
+    top: 24%;
+    width: 52%;
+    height: 34%;
+    z-index: 2;
+    --tilt: -2deg;
+  }
+
+  .tile-lake {
+    left: 5%;
+    bottom: 0;
+    width: 56%;
+    height: 34%;
+    z-index: 2;
+    --tilt: 1.5deg;
   }
 }
 
@@ -1470,6 +1503,8 @@ img {
   .sanctuary-tile,
   .sanctuary-tile img {
     animation: none !important;
+    opacity: 1 !important;
+    transform: none !important;
   }
 }
 
