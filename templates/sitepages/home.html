@@ -19,19 +19,36 @@
     </div>
   </section>
 
-  <section>
+  <section class="latest-fragments" aria-labelledby="latest-fragments-title">
     <div class="section-title-row">
-      <a href="{% url 'fragments' %}" class="section-title">Latest Fragments <span class="arrow">→</span></a>
+      <a id="latest-fragments-title" href="{% url 'fragments' %}" class="section-title">Latest Fragments <span class="arrow">→</span></a>
     </div>
-    <div class="grid-3">
-      {% for fragment in latest_fragments %}
-      <a href="{% url 'fragments' %}" class="fragment-card">
-        <img src="{% static 'images/' %}{{ fragment.image }}" alt="{{ fragment.alt_text }}">
-      </a>
-      {% empty %}
-      <p>No fragments yet.</p>
-      {% endfor %}
+    {% if latest_fragments %}
+    <div class="fragment-marquee">
+      <div class="fragment-track">
+        <ul class="fragment-set">
+          {% for fragment in latest_fragments %}
+          <li>
+            <a href="{% url 'fragments' %}" class="fragment-card">
+              <img src="{% static 'images/' %}{{ fragment.image }}" alt="{{ fragment.alt_text }}">
+            </a>
+          </li>
+          {% endfor %}
+        </ul>
+        <ul class="fragment-set" aria-hidden="true">
+          {% for fragment in latest_fragments %}
+          <li>
+            <a href="{% url 'fragments' %}" class="fragment-card" tabindex="-1">
+              <img src="{% static 'images/' %}{{ fragment.image }}" alt="">
+            </a>
+          </li>
+          {% endfor %}
+        </ul>
+      </div>
     </div>
+    {% else %}
+    <p>No fragments yet.</p>
+    {% endif %}
   </section>
 
   <section class="sanctuary">

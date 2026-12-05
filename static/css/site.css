@@ -48,6 +48,7 @@
 
 html {
   scroll-behavior: smooth;
+  overflow-x: clip;
 }
 
 body {
@@ -1036,26 +1037,103 @@ img {
   }
 }
 
+/* Latest Fragments: one full-width row, drifting right to left on the page color. */
+.latest-fragments {
+  background:
+    radial-gradient(ellipse 80% 90% at 50% 0%, rgba(255, 226, 186, 0.1), transparent 68%);
+}
+
+.latest-fragments .section-title:focus-visible {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 4px;
+}
+
+.fragment-marquee {
+  width: 100vw;
+  margin-left: calc(50% - 50vw);
+  overflow: hidden;
+  background: transparent;
+  -webkit-mask-image: linear-gradient(90deg, transparent, #000 1rem, #000 calc(100% - 1rem), transparent);
+  mask-image: linear-gradient(90deg, transparent, #000 1rem, #000 calc(100% - 1rem), transparent);
+}
+
+.fragment-track {
+  display: flex;
+  width: max-content;
+  animation: fragments-rtl 32s linear infinite;
+}
+
+.fragment-marquee:hover .fragment-track,
+.fragment-marquee:focus-within .fragment-track {
+  animation-play-state: paused;
+}
+
+.fragment-set {
+  display: flex;
+  gap: 0.85rem;
+  margin: 0;
+  padding: 0 0.85rem 0 0;
+  list-style: none;
+}
+
+.fragment-set li {
+  display: flex;
+}
+
+@keyframes fragments-rtl {
+  from { transform: translateX(0); }
+  to { transform: translateX(-50%); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .fragment-track {
+    animation: none !important;
+  }
+
+  .fragment-marquee {
+    overflow-x: auto;
+  }
+
+  .fragment-set[aria-hidden="true"] {
+    display: none;
+  }
+}
+
 .fragment-card {
   position: relative;
   overflow: hidden;
   border-radius: var(--radius);
-  border: 1px solid var(--border);
-  height: 18rem;
-  box-shadow: 0 10px 15px -3px rgb(0 0 0 / 0.3);
+  border: 1px solid rgba(243, 239, 230, 0.14);
+  flex: 0 0 auto;
+  width: min(78vw, 22rem);
+  height: 15.5rem;
+  background: transparent;
+  box-shadow: 0 12px 28px rgba(0, 0, 0, 0.22);
   transition: border-color 0.2s;
+}
+
+@media (min-width: 768px) {
+  .fragment-card {
+    width: min(30vw, 24rem);
+    height: 18rem;
+  }
 }
 
 .fragment-card:hover {
   border-color: rgba(6, 182, 212, 0.5);
 }
 
+.fragment-card:focus-visible {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 3px;
+}
+
 .fragment-card img {
   width: 100%;
   height: 100%;
   object-fit: cover;
-  opacity: 0.8;
-  transition: all 0.5s;
+  opacity: 1;
+  transition: transform 0.5s;
 }
 
 .fragment-card:hover img {
