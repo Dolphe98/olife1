@@ -105,10 +105,11 @@
     {% else %}
     <p>No articles yet.</p>
     {% endif %}
-    <div class="cta-center">
-      <a href="{% url 'contact' %}" class="btn-join-pill">Join Us</a>
-    </div>
   </section>
+
+  <div class="cta-center home-join">
+    <a href="{% url 'contact' %}" class="btn-join-pill">Join Us</a>
+  </div>
 
   {% include "partials/footer.html" %}
 </div>
