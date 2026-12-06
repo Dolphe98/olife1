@@ -81,50 +81,56 @@
     el.setAttribute("data-marquee-bound", "1");
 
     var pointerId = null;
+    var startX = 0;
     var lastX = 0;
-    var moved = false;
+    var dragged = false;
     var scrolling = false;
     var wheelTimer = null;
 
     function startScroll(event) {
       if (pointerId !== null) return;
       if (event.pointerType === "mouse" && event.button !== 0) return;
+      // Do not capture yet — capture on plain click breaks desktop <a> navigation.
       pointerId = event.pointerId;
+      startX = event.clientX;
       lastX = event.clientX;
-      moved = false;
+      dragged = false;
       scrolling = false;
-      try {
-        el.setPointerCapture(pointerId);
-      } catch (err) { /* ignore */ }
     }
 
     function moveScroll(event) {
       if (event.pointerId !== pointerId) return;
-      var dx = event.clientX - lastX;
-      lastX = event.clientX;
-      if (!dx) return;
-      if (Math.abs(dx) > DRAG_CLICK_PX || scrolling) {
-        if (!scrolling) {
-          scrolling = true;
-          moved = true;
-          pause(track);
-          el.classList.add("is-dragging");
-        }
-        scrub(track, dx);
+      var x = event.clientX;
+      if (!scrolling) {
+        if (Math.abs(x - startX) <= DRAG_CLICK_PX) return;
+        scrolling = true;
+        dragged = true;
+        pause(track);
+        el.classList.add("is-dragging");
+        try {
+          el.setPointerCapture(pointerId);
+        } catch (err) { /* ignore */ }
+        lastX = x;
+        return;
       }
+      var dx = x - lastX;
+      lastX = x;
+      if (dx) scrub(track, dx);
     }
 
     function endScroll(event) {
       if (pointerId === null) return;
       if (event && event.pointerId != null && event.pointerId !== pointerId) return;
+      var wasScrolling = scrolling;
+      var id = pointerId;
       pointerId = null;
+      scrolling = false;
       el.classList.remove("is-dragging");
       try {
-        if (event && event.pointerId != null) el.releasePointerCapture(event.pointerId);
+        el.releasePointerCapture(id);
       } catch (err) { /* ignore */ }
       // User stopped scrolling → infinite motion continues from here.
-      if (scrolling) play(track);
-      scrolling = false;
+      if (wasScrolling) play(track);
     }
 
     function onWheel(event) {
@@ -144,10 +150,10 @@
     }
 
     function onClickCapture(event) {
-      if (!moved) return;
+      if (!dragged) return;
       event.preventDefault();
       event.stopPropagation();
-      moved = false;
+      dragged = false;
     }
 
     el.addEventListener("pointerdown", startScroll);
