@@ -212,7 +212,6 @@
         '<a href="' + esc(item.href) + '" class="fragment-card"' + tab + '>' +
           '<img src="' + esc(item.image) + '" alt="' + esc(item.alt) + '">' +
           '<span class="fragment-card-meta">' +
-            '<span class="fragment-card-title">' + esc(item.title) + "</span>" +
             '<span class="fragment-card-date">' + esc(item.date) + "</span>" +
           "</span>" +
         "</a>" +

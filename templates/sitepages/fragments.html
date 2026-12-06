@@ -11,7 +11,6 @@
       {% for still in hero_stills %}
       <figure class="fragments-hero-tile fragments-hero-tile-{{ forloop.counter }}">
         <img src="{% static 'images/' %}{{ still.image }}" alt="">
-        <figcaption class="fragments-hero-date">{{ still.date_display }}</figcaption>
       </figure>
       {% endfor %}
     </div>

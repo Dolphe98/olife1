@@ -1896,20 +1896,6 @@ img {
 .fragments-hero-tile-7 { animation-delay: -1.5s; }
 .fragments-hero-tile-8 { animation-delay: -6s; }
 
-.fragments-hero-date {
-  position: absolute;
-  left: 0.45rem;
-  bottom: 0.4rem;
-  padding: 0.18rem 0.45rem;
-  border-radius: 999px;
-  background: rgba(7, 9, 12, 0.62);
-  color: #f3efe6;
-  font-family: var(--font-ui);
-  font-size: 0.65rem;
-  letter-spacing: 0.04em;
-  backdrop-filter: blur(4px);
-}
-
 .fragments-hero-stage::after {
   content: "";
   position: absolute;
@@ -1998,18 +1984,10 @@ img {
   gap: 0.15rem;
 }
 
-.fragment-card-title {
-  font-family: var(--font-ui);
-  font-size: 0.85rem;
-  font-weight: 600;
-  color: #f3efe6;
-  line-height: 1.25;
-}
-
 .fragment-card-date {
   font-family: var(--font-ui);
-  font-size: 0.72rem;
-  color: #d5cfc4;
+  font-size: 0.78rem;
+  color: #f3efe6;
   letter-spacing: 0.02em;
 }
 
