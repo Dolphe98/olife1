@@ -29,7 +29,7 @@
         <ul class="fragment-set">
           {% for fragment in latest_fragments %}
           <li>
-            <a href="{% url 'fragments' %}" class="fragment-card">
+            <a href="{% url 'fragment_detail' fragment.slug %}" class="fragment-card">
               <img src="{% static 'images/' %}{{ fragment.image }}" alt="{{ fragment.alt_text }}">
             </a>
           </li>
@@ -38,7 +38,7 @@
         <ul class="fragment-set" aria-hidden="true">
           {% for fragment in latest_fragments %}
           <li>
-            <a href="{% url 'fragments' %}" class="fragment-card" tabindex="-1">
+            <a href="{% url 'fragment_detail' fragment.slug %}" class="fragment-card" tabindex="-1">
               <img src="{% static 'images/' %}{{ fragment.image }}" alt="">
             </a>
           </li>

@@ -2075,6 +2075,108 @@ img {
   }
 }
 
+/* Fragment detail (inside) page */
+.fragment-detail-page {
+  background:
+    radial-gradient(ellipse 90% 55% at 50% -8%, rgba(255, 226, 186, 0.12), transparent 62%),
+    radial-gradient(ellipse 60% 40% at 0% 40%, rgba(46, 196, 182, 0.07), transparent 55%);
+}
+
+.fragment-detail {
+  display: grid;
+  justify-items: center;
+  gap: 0.85rem;
+  width: 100%;
+  min-height: calc(100svh - 16rem);
+  padding: 0.5rem 0 1rem;
+}
+
+.fragment-detail-date {
+  margin: 0;
+  width: min(100%, 36rem);
+  text-align: center;
+  font-family: var(--font-ui);
+  font-size: 0.95rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  color: #f3efe6;
+}
+
+.fragment-detail-date a {
+  color: inherit;
+}
+
+.fragment-detail-date a:focus-visible {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 4px;
+}
+
+.fragment-detail-frame {
+  margin: 0;
+  width: min(100%, 36rem);
+  border: 1px solid rgba(243, 239, 230, 0.28);
+  border-radius: 0.85rem;
+  overflow: hidden;
+  background: rgba(7, 9, 12, 0.35);
+  box-shadow: 0 18px 40px rgba(0, 0, 0, 0.35);
+}
+
+.fragment-detail-image {
+  width: 100%;
+  height: auto;
+  display: block;
+  max-height: min(72svh, 40rem);
+  object-fit: contain;
+  background: rgba(7, 9, 12, 0.45);
+}
+
+.fragment-detail-actions {
+  width: min(100%, 36rem);
+  display: flex;
+  justify-content: center;
+}
+
+.btn-fragment-download {
+  appearance: none;
+  border: 1px solid rgba(243, 239, 230, 0.22);
+  background: rgba(20, 26, 34, 0.85);
+  color: #d5cfc4;
+  font-family: var(--font-ui);
+  font-size: 0.78rem;
+  font-weight: 600;
+  letter-spacing: 0.03em;
+  padding: 0.4rem 0.85rem;
+  border-radius: 999px;
+  transition: border-color 0.2s, color 0.2s;
+}
+
+.btn-fragment-download:hover {
+  border-color: rgba(46, 196, 182, 0.5);
+  color: #f3efe6;
+}
+
+.btn-fragment-download:focus-visible {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 3px;
+}
+
+@media (min-width: 768px) {
+  .fragment-detail {
+    min-height: calc(100svh - 12rem);
+    gap: 1rem;
+  }
+
+  .fragment-detail-date {
+    font-size: 1.05rem;
+  }
+
+  .fragment-detail-frame,
+  .fragment-detail-date,
+  .fragment-detail-actions {
+    width: min(100%, 42rem);
+  }
+}
+
 /* About */
 .about-block {
   display: flex;

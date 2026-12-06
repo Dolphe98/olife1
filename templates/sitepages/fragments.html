@@ -49,7 +49,7 @@
           "alt": "{{ fragment.alt_text|escapejs }}",
           "image": "{% static 'images/' %}{{ fragment.image|escapejs }}",
           "date": "{{ fragment.display_date|escapejs }}",
-          "href": "{% url 'fragments' %}"
+          "href": "{% url 'fragment_detail' fragment.slug %}"
         }{% if not forloop.last %},{% endif %}
         {% endfor %}
       ]

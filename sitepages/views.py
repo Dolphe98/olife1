@@ -130,6 +130,19 @@ def fragments(request):
 
 
 @require_GET
+def fragment_detail(request, slug):
+    try:
+        fragment = _published_fragments().get(slug=slug)
+    except Fragment.DoesNotExist as exc:
+        raise Http404("Fragment not found.") from exc
+    return render(
+        request,
+        "sitepages/fragment_detail.html",
+        {"fragment": fragment},
+    )
+
+
+@require_GET
 def blog(request):
     return render(
         request,

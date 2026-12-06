@@ -10,7 +10,7 @@
 
     <nav class="footer-nav" aria-label="Site">
       <a href="{% url 'home' %}" {% if request.resolver_match.url_name == 'home' %}aria-current="page"{% endif %}>Home</a>
-      <a href="{% url 'fragments' %}" {% if request.resolver_match.url_name == 'fragments' %}aria-current="page"{% endif %}>Fragments</a>
+      <a href="{% url 'fragments' %}" {% if request.resolver_match.url_name == 'fragments' or request.resolver_match.url_name == 'fragment_detail' %}aria-current="page"{% endif %}>Fragments</a>
       <a href="{% url 'blog' %}" {% if request.resolver_match.url_name == 'blog' or request.resolver_match.url_name == 'blog_post' %}aria-current="page"{% endif %}>Blog</a>
       <a href="{% url 'about' %}" {% if request.resolver_match.url_name == 'about' %}aria-current="page"{% endif %}>About</a>
       <a href="{% url 'contact' %}" {% if request.resolver_match.url_name == 'contact' %}aria-current="page"{% endif %}>Contact</a>
