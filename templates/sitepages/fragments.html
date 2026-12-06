@@ -5,28 +5,99 @@
 {% block meta_description %}Fragments — an open door to the infinite.{% endblock %}
 
 {% block content %}
-<div class="container stack-md">
-  <header class="page-hero">
-    <h1>Fragments</h1>
-    <p class="eyebrow">An Open Door to the Infinite</p>
-    <div class="rule"></div>
-  </header>
-
-  <section class="frag-grid">
-    {% for fragment in fragments %}
-    <div class="frag-tile">
-      <div class="aspect">
-        <img src="{% static 'images/' %}{{ fragment.image }}" alt="{{ fragment.alt_text }}">
-      </div>
+<div class="container stack fragments-page">
+  <section class="fragments-hero" aria-labelledby="fragments-hero-title">
+    <div class="fragments-hero-stage" aria-hidden="true">
+      {% for still in hero_stills %}
+      <figure class="fragments-hero-tile fragments-hero-tile-{{ forloop.counter }}">
+        <img src="{% static 'images/' %}{{ still.image }}" alt="">
+      </figure>
+      {% endfor %}
     </div>
-    {% empty %}
-    <p>No fragments yet.</p>
-    {% endfor %}
+    <div class="fragments-hero-copy">
+      <h1 id="fragments-hero-title">
+        <a href="{% url 'fragments' %}">Fragments</a>
+      </h1>
+      <p class="fragments-hero-line">
+        <a href="{% url 'fragments' %}">An Open Door to the Infinite</a>
+      </p>
+    </div>
   </section>
 
-  <section class="cta-center cta-border">
-    <h2>Ready to join the brave ones?</h2>
-    <a href="{% url 'contact' %}" class="btn-join-pill">Join Us</a>
+  <section
+    class="fragments-gallery"
+    aria-labelledby="fragments-gallery-title"
+    data-fragments-gallery
+    data-batch-size="{{ fragments_batch_size }}"
+    data-has-next="{% if fragments_has_next %}1{% else %}0{% endif %}"
+    data-next-url="{% if fragments_has_next %}{% url 'fragments' %}?page={{ fragments_page|add:1 }}{% endif %}"
+    data-prev-url="{% if fragments_has_prev %}{% url 'fragments' %}{% if fragments_page > 2 %}?page={{ fragments_page|add:'-1' }}{% endif %}{% endif %}"
+  >
+    <div class="section-title-row">
+      <a id="fragments-gallery-title" href="{% url 'fragments' %}" class="section-title">
+        {% if fragments_page > 1 %}Older Fragments{% else %}Latest Fragments{% endif %}
+        <span class="arrow">→</span>
+      </a>
+    </div>
+
+    {% if fragments %}
+    <script type="application/json" id="fragments-gallery-data">
+      [
+        {% for fragment in fragments %}
+        {
+          "title": "{{ fragment.title|escapejs }}",
+          "alt": "{{ fragment.alt_text|escapejs }}",
+          "image": "{% static 'images/' %}{{ fragment.image|escapejs }}",
+          "date": "{{ fragment.display_date|escapejs }}",
+          "href": "{% url 'fragment_detail' fragment.slug %}"
+        }{% if not forloop.last %},{% endif %}
+        {% endfor %}
+      ]
+    </script>
+
+    <div class="fragments-rows" data-fragments-rows>
+      <div class="fragment-marquee fragments-row" data-marquee tabindex="0" role="region" aria-label="Fragments row one, scroll sideways">
+        <div class="fragment-track" data-row="0">
+          <ul class="fragment-set" data-set="live"></ul>
+          <ul class="fragment-set" data-set="clone" aria-hidden="true"></ul>
+        </div>
+      </div>
+      <div class="fragment-marquee fragments-row" data-marquee tabindex="0" role="region" aria-label="Fragments row two, scroll sideways">
+        <div class="fragment-track" data-row="1">
+          <ul class="fragment-set" data-set="live"></ul>
+          <ul class="fragment-set" data-set="clone" aria-hidden="true"></ul>
+        </div>
+      </div>
+    </div>
+
+    <div class="fragments-more-wrap">
+      <button type="button" class="btn-see-more" data-fragments-more hidden>See more</button>
+      <a class="btn-see-more" data-fragments-older hidden href="{% if fragments_has_next %}{% url 'fragments' %}?page={{ fragments_page|add:1 }}{% else %}#{% endif %}">
+        Move to the older 30 fragments
+      </a>
+      <p class="fragments-end" data-fragments-end hidden>You’ve reached the end of the fragments.</p>
+    </div>
+    {% else %}
+    <p>No fragments yet.</p>
+    {% endif %}
+  </section>
+
+  <section class="home-join" aria-labelledby="home-join-title">
+    <div class="home-join-stage">
+      <div class="home-join-images" aria-hidden="true">
+        <img src="{% static 'images/join-path-light.jpg' %}" alt="" class="home-join-photo home-join-photo-1">
+        <img src="{% static 'images/join-hands-rise.jpg' %}" alt="" class="home-join-photo home-join-photo-2">
+        <img src="{% static 'images/join-sunrise-walk.jpg' %}" alt="" class="home-join-photo home-join-photo-3">
+        <img src="{% static 'images/join-open-road.jpg' %}" alt="" class="home-join-photo home-join-photo-4">
+      </div>
+      <div class="home-join-panel">
+        <h2 id="home-join-title">
+          <a href="{% url 'contact' %}">Join Us</a>
+        </h2>
+        <p class="home-join-line">If this path is calling you, come sit with us.</p>
+        <a href="{% url 'contact' %}" class="btn-join-stage">Join Us</a>
+      </div>
+    </div>
   </section>
 
   {% include "partials/footer.html" %}

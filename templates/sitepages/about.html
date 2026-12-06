@@ -5,18 +5,51 @@
 {% block meta_description %}Beneath the surface of Olife — the vision of Deroselin Rodolphe.{% endblock %}
 
 {% block content %}
-<div class="container stack-md">
-  <header class="page-hero">
-    <h1>The Vision</h1>
-    <p class="eyebrow">Beneath the surface of Olife</p>
-  </header>
-
-  <section class="about-block">
-    <div class="about-media">
-      <img src="{% static 'images/D.Rodolphe2026good.png' %}" alt="Deroselin Rodolphe" class="gray">
+<div class="container stack about-page">
+  <section class="about-panel about-panel-vision" id="vision" aria-labelledby="about-vision-title">
+    <div class="about-panel-stage" aria-hidden="true">
+      <figure class="about-panel-tile about-panel-tile-1">
+        <img src="{% static 'images/hero-misty-road.jpg' %}" alt="">
+      </figure>
+      <figure class="about-panel-tile about-panel-tile-2">
+        <img src="{% static 'images/hero-moonlit-sea.jpg' %}" alt="">
+      </figure>
+      <figure class="about-panel-tile about-panel-tile-3">
+        <img src="{% static 'images/hero-fog-woods.jpg' %}" alt="">
+      </figure>
+      <figure class="about-panel-tile about-panel-tile-4">
+        <img src="{% static 'images/olife1.comsection1image2.jpg' %}" alt="">
+      </figure>
     </div>
-    <div class="about-copy">
-      <h2>I am Deroselin Rodolphe</h2>
+    <div class="about-panel-copy about-panel-copy-center">
+      <h1 id="about-vision-title">
+        <a href="#vision">The Vision</a>
+      </h1>
+      <p class="about-eyebrow">
+        <a href="#vision">Beneath the surface of Olife</a>
+      </p>
+    </div>
+  </section>
+
+  <section class="about-panel about-panel-self" id="deroselin" aria-labelledby="about-self-title">
+    <div class="about-panel-stage about-panel-stage-split" aria-hidden="true">
+      <figure class="about-panel-tile about-panel-tile-main">
+        <img src="{% static 'images/D.Rodolphe2026good.png' %}" alt="" class="about-photo-gray">
+      </figure>
+      <figure class="about-panel-tile about-panel-tile-1">
+        <img src="{% static 'images/join-path-light.jpg' %}" alt="">
+      </figure>
+      <figure class="about-panel-tile about-panel-tile-2">
+        <img src="{% static 'images/join-sunrise-walk.jpg' %}" alt="">
+      </figure>
+      <figure class="about-panel-tile about-panel-tile-3">
+        <img src="{% static 'images/olife1.comsection1image1.jpg' %}" alt="">
+      </figure>
+    </div>
+    <div class="about-panel-copy about-panel-copy-light">
+      <h2 id="about-self-title">
+        <a href="#deroselin">I am Deroselin Rodolphe</a>
+      </h2>
       <p>
         We bring you this sanctuary, <span class="bright">Olife</span>: a space where your imagination is welcomed and valued.
         Here, we let our imagination guide us without judgment. We do not seek final answers; instead, we embrace a state of
@@ -30,12 +63,25 @@
     </div>
   </section>
 
-  <section class="about-block reverse">
-    <div class="about-media">
-      <img src="{% static 'images/olifeabout2.jpg' %}" alt="Observing the Universe">
+  <section class="about-panel about-panel-observe" id="observe" aria-labelledby="about-observe-title">
+    <div class="about-panel-stage" aria-hidden="true">
+      <figure class="about-panel-tile about-panel-tile-1">
+        <img src="{% static 'images/olifeabout2.jpg' %}" alt="">
+      </figure>
+      <figure class="about-panel-tile about-panel-tile-2">
+        <img src="{% static 'images/hero-moonlit-sea.jpg' %}" alt="">
+      </figure>
+      <figure class="about-panel-tile about-panel-tile-3">
+        <img src="{% static 'images/light-and-dark-duality-olife-fragments2.png' %}" alt="">
+      </figure>
+      <figure class="about-panel-tile about-panel-tile-4">
+        <img src="{% static 'images/no-witness-dark-side-olife-fragments3.png' %}" alt="">
+      </figure>
     </div>
-    <div class="about-copy">
-      <p class="quote">"Olife is not just a way to see the universe; it is a way of observing without labeling."</p>
+    <div class="about-panel-copy">
+      <h2 id="about-observe-title" class="about-quote-title">
+        <a href="#observe">“Olife is not just a way to see the universe; it is a way of observing without labeling.”</a>
+      </h2>
       <p>
         We understand that naming limits us, trapping the infinite within our narrow views. We choose to embrace the universe
         with open hands rather than gripping tightly to fixed definitions. Olife is an effort to reach for what cannot be
@@ -44,11 +90,25 @@
     </div>
   </section>
 
-  <section class="about-block">
-    <div class="about-media">
-      <img src="{% static 'images/olifeabout3.jpg' %}" alt="The Open Door">
+  <section class="about-panel about-panel-door" id="open-door" aria-labelledby="about-door-title">
+    <div class="about-panel-stage" aria-hidden="true">
+      <figure class="about-panel-tile about-panel-tile-1">
+        <img src="{% static 'images/olifeabout3.jpg' %}" alt="">
+      </figure>
+      <figure class="about-panel-tile about-panel-tile-2">
+        <img src="{% static 'images/join-open-road.jpg' %}" alt="">
+      </figure>
+      <figure class="about-panel-tile about-panel-tile-3">
+        <img src="{% static 'images/join-hands-rise.jpg' %}" alt="">
+      </figure>
+      <figure class="about-panel-tile about-panel-tile-4">
+        <img src="{% static 'images/dust-combination-everything-exist-olife-fragment4.png' %}" alt="">
+      </figure>
     </div>
-    <div class="about-copy">
+    <div class="about-panel-copy about-panel-copy-sky">
+      <h2 id="about-door-title">
+        <a href="#open-door">The Open Door</a>
+      </h2>
       <p>
         In this space, reality, fiction, and spirituality blend as we dive deeper. We explore, we examine, and we ask questions.
         More importantly, we learn how to ask questions, digging into the foundations of our own curiosity.
@@ -61,9 +121,22 @@
     </div>
   </section>
 
-  <section class="cta-center cta-border">
-    <h2>Step into the unknown</h2>
-    <a href="{% url 'contact' %}" class="btn-join-pill">Join the Sanctuary</a>
+  <section class="home-join" aria-labelledby="home-join-title">
+    <div class="home-join-stage">
+      <div class="home-join-images" aria-hidden="true">
+        <img src="{% static 'images/join-path-light.jpg' %}" alt="" class="home-join-photo home-join-photo-1">
+        <img src="{% static 'images/join-hands-rise.jpg' %}" alt="" class="home-join-photo home-join-photo-2">
+        <img src="{% static 'images/join-sunrise-walk.jpg' %}" alt="" class="home-join-photo home-join-photo-3">
+        <img src="{% static 'images/join-open-road.jpg' %}" alt="" class="home-join-photo home-join-photo-4">
+      </div>
+      <div class="home-join-panel">
+        <h2 id="home-join-title">
+          <a href="{% url 'contact' %}">Join Us</a>
+        </h2>
+        <p class="home-join-line">If this path is calling you, come sit with us.</p>
+        <a href="{% url 'contact' %}" class="btn-join-stage">Join Us</a>
+      </div>
+    </div>
   </section>
 
   {% include "partials/footer.html" %}

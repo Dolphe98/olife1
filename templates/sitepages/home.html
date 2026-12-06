@@ -7,61 +7,121 @@
 <div class="container stack">
   <section class="hero-split">
     <div class="hero-copy">
-      <h1>Are you brave enough to see what the uncertainty and the unknown hold for us?</h1>
+      <h1><a href="{% url 'contact' %}">Are you brave enough to see what the uncertainty and the unknown hold for us?</a></h1>
       <p class="hero-tagline">This path is not for everybody; it is reserved for the brave ones only.</p>
-      <a href="{% url 'contact' %}" class="btn-join btn-join-lg">Join Us</a>
+      <a href="{% url 'contact' %}" class="btn-join btn-join-lg hero-join">Join Us</a>
     </div>
     <div class="hero-images">
-      <img src="{% static 'images/olife1.comsection1image1.jpg' %}" alt="Olife Background" class="hero-img-back">
-      <img src="{% static 'images/olife1.comsection1image2.jpg' %}" alt="Olife Foreground" class="hero-img-front">
+      <img src="{% static 'images/hero-misty-road.jpg' %}" alt="A wet road disappearing into fog" class="hero-photo">
+      <img src="{% static 'images/hero-moonlit-sea.jpg' %}" alt="Moonlight on a dark sea" class="hero-photo hero-photo-sea">
+      <img src="{% static 'images/hero-fog-woods.jpg' %}" alt="Bare trees standing in heavy fog" class="hero-photo">
+      <img src="{% static 'images/olife1.comsection1image2.jpg' %}" alt="Hands held up toward the light" class="hero-photo hero-photo-hands">
     </div>
   </section>
 
-  <section>
+  <section class="latest-fragments" aria-labelledby="latest-fragments-title">
     <div class="section-title-row">
-      <a href="{% url 'fragments' %}" class="section-title">Latest Fragments <span class="arrow">→</span></a>
+      <a id="latest-fragments-title" href="{% url 'fragments' %}" class="section-title">Latest Fragments <span class="arrow">→</span></a>
     </div>
-    <div class="grid-3">
-      {% for fragment in latest_fragments %}
-      <a href="{% url 'fragments' %}" class="fragment-card">
-        <img src="{% static 'images/' %}{{ fragment.image }}" alt="{{ fragment.alt_text }}">
-      </a>
-      {% empty %}
-      <p>No fragments yet.</p>
-      {% endfor %}
+    {% if latest_fragments %}
+    <div class="fragment-marquee" data-marquee tabindex="0" role="region" aria-label="Latest Fragments, scroll sideways">
+      <div class="fragment-track">
+        <ul class="fragment-set">
+          {% for fragment in latest_fragments %}
+          <li>
+            <a href="{% url 'fragment_detail' fragment.slug %}" class="fragment-card">
+              <img src="{% static 'images/' %}{{ fragment.image }}" alt="{{ fragment.alt_text }}">
+            </a>
+          </li>
+          {% endfor %}
+        </ul>
+        <ul class="fragment-set" aria-hidden="true">
+          {% for fragment in latest_fragments %}
+          <li>
+            <a href="{% url 'fragment_detail' fragment.slug %}" class="fragment-card" tabindex="-1">
+              <img src="{% static 'images/' %}{{ fragment.image }}" alt="">
+            </a>
+          </li>
+          {% endfor %}
+        </ul>
+      </div>
     </div>
+    {% else %}
+    <p>No fragments yet.</p>
+    {% endif %}
   </section>
 
-  <section class="sanctuary">
-    <div class="sanctuary-photo">
-      <img src="{% static 'images/D.Rodolphe2026good.png' %}" alt="Deroselin Rodolphe">
-    </div>
-    <div class="sanctuary-copy">
-      <h2>I am <span>Deroselin Rodolphe</span></h2>
-      <p>We bring you this sanctuary, <strong>Olife</strong>: a space where your imagination is welcomed and valued.</p>
-      <a href="{% url 'about' %}" class="link-more">Read More <span>→</span></a>
-    </div>
-  </section>
-
-  <section>
+  <section class="about-us" aria-labelledby="about-us-title">
     <div class="section-title-row">
-      <a href="{% url 'blog' %}" class="section-title">Latest Articles <span class="arrow">→</span></a>
+      <a id="about-us-title" href="{% url 'about' %}" class="section-title">About Us <span class="arrow">→</span></a>
     </div>
-    <div class="grid-3">
-      {% for post in latest_posts %}
-      <a href="{% url 'blog_post' post.pk %}" class="post-card">
-        <div class="thumb">
-          <img src="{% static 'images/' %}{{ post.image }}" alt="{{ post.title }}">
-        </div>
-        <h3>{{ post.title }}</h3>
-        <span class="post-date">{{ post.date_display }}</span>
-      </a>
-      {% empty %}
-      <p>No articles yet.</p>
-      {% endfor %}
+    <div class="sanctuary">
+      <div class="sanctuary-photo">
+        <img src="{% static 'images/D.Rodolphe2026good.png' %}" alt="Deroselin Rodolphe">
+      </div>
+      <div class="sanctuary-copy">
+        <h2>I am <span>Deroselin Rodolphe</span></h2>
+        <p>We bring you this sanctuary, <strong>Olife</strong>: a space where your imagination is welcomed and valued.</p>
+        <a href="{% url 'about' %}" class="link-more">Read More <span>→</span></a>
+      </div>
     </div>
-    <div class="cta-center">
-      <a href="{% url 'contact' %}" class="btn-join-pill">Join Us</a>
+  </section>
+
+  <section class="latest-articles" aria-labelledby="latest-articles-title">
+    <div class="section-title-row">
+      <a id="latest-articles-title" href="{% url 'blog' %}" class="section-title">Latest Articles <span class="arrow">→</span></a>
+    </div>
+    {% if latest_posts %}
+    <div class="article-marquee" data-marquee tabindex="0" role="region" aria-label="Latest Articles, scroll sideways">
+      <div class="article-track">
+        <ul class="article-set">
+          {% for post in latest_posts %}
+          <li>
+            <a href="{% url 'blog_post' post.pk %}" class="article-card">
+              <div class="article-card-media">
+                <img src="{% static 'images/' %}{{ post.image }}" alt="{{ post.title }}">
+              </div>
+              <h3>{{ post.title }}</h3>
+              <span class="post-date">{{ post.date_display }}</span>
+            </a>
+          </li>
+          {% endfor %}
+        </ul>
+        <ul class="article-set" aria-hidden="true">
+          {% for post in latest_posts %}
+          <li>
+            <a href="{% url 'blog_post' post.pk %}" class="article-card" tabindex="-1">
+              <div class="article-card-media">
+                <img src="{% static 'images/' %}{{ post.image }}" alt="">
+              </div>
+              <h3>{{ post.title }}</h3>
+              <span class="post-date">{{ post.date_display }}</span>
+            </a>
+          </li>
+          {% endfor %}
+        </ul>
+      </div>
+    </div>
+    {% else %}
+    <p>No articles yet.</p>
+    {% endif %}
+  </section>
+
+  <section class="home-join" aria-labelledby="home-join-title">
+    <div class="home-join-stage">
+      <div class="home-join-images" aria-hidden="true">
+        <img src="{% static 'images/join-path-light.jpg' %}" alt="" class="home-join-photo home-join-photo-1">
+        <img src="{% static 'images/join-hands-rise.jpg' %}" alt="" class="home-join-photo home-join-photo-2">
+        <img src="{% static 'images/join-sunrise-walk.jpg' %}" alt="" class="home-join-photo home-join-photo-3">
+        <img src="{% static 'images/join-open-road.jpg' %}" alt="" class="home-join-photo home-join-photo-4">
+      </div>
+      <div class="home-join-panel">
+        <h2 id="home-join-title">
+          <a href="{% url 'contact' %}">Join Us</a>
+        </h2>
+        <p class="home-join-line">If this path is calling you, come sit with us.</p>
+        <a href="{% url 'contact' %}" class="btn-join-stage">Join Us</a>
+      </div>
     </div>
   </section>
 

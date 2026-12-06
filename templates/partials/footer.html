@@ -1,18 +1,46 @@
+{% load static %}
 <footer class="site-footer">
-  <div class="footer-top">
-    <a href="{% url 'home' %}" class="footer-brand">OLIFE<span>.</span></a>
-    <nav class="footer-links" aria-label="Footer">
-      <a href="{% url 'fragments' %}">Fragments</a>
-      <a href="{% url 'blog' %}">Blog</a>
-      <a href="{% url 'about' %}">About</a>
-      <a href="{% url 'contact' %}">Contact</a>
+  <div class="footer-inner">
+    <div class="footer-mast">
+      <a href="{% url 'home' %}" class="footer-logo" aria-label="Olife home">
+        <img src="{% static 'images/olife1logo.png' %}" alt="" width="96" height="32" class="footer-logo-img">
+      </a>
+      <a href="{% url 'contact' %}" class="btn-join footer-join" {% if request.resolver_match.url_name == 'contact' %}aria-current="page"{% endif %}>Join Us</a>
+    </div>
+
+    <nav class="footer-nav" aria-label="Site">
+      <a href="{% url 'home' %}" {% if request.resolver_match.url_name == 'home' %}aria-current="page"{% endif %}>Home</a>
+      <a href="{% url 'fragments' %}" {% if request.resolver_match.url_name == 'fragments' or request.resolver_match.url_name == 'fragment_detail' %}aria-current="page"{% endif %}>Fragments</a>
+      <a href="{% url 'blog' %}" {% if request.resolver_match.url_name == 'blog' or request.resolver_match.url_name == 'blog_post' %}aria-current="page"{% endif %}>Blog</a>
+      <a href="{% url 'about' %}" {% if request.resolver_match.url_name == 'about' %}aria-current="page"{% endif %}>About</a>
+      <a href="{% url 'contact' %}" {% if request.resolver_match.url_name == 'contact' %}aria-current="page"{% endif %}>Contact</a>
     </nav>
-  </div>
-  <div class="footer-bottom">
-    <p>© 2026 Olife Sanctuary. All rights reserved.</p>
-    <div class="footer-legal">
-      <a href="{% url 'privacy' %}">Data Privacy</a>
-      <a href="{% url 'copyright' %}">Copyright Notice</a>
+
+    <nav class="footer-legal" aria-label="Legal">
+      <a href="{% url 'privacy' %}">Privacy</a>
+      <a href="{% url 'privacy' %}#cookies">Cookies policy</a>
+      <a href="{% url 'copyright' %}">Copyright</a>
+    </nav>
+
+    <div class="footer-bottom">
+      <p class="footer-copy">© 2026 Olife Sanctuary. All rights reserved.</p>
+      <nav class="footer-social" aria-label="Social">
+        <a href="#" aria-label="TikTok">
+          <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M14.5 3c.4 2.4 1.8 4.1 4.1 4.4v2.4c-1.4 0-2.7-.4-4-1.2v6.7c0 3.3-2.6 5.9-6 5.9S2.6 18.6 2.6 15.3c0-3.2 2.5-5.8 5.7-5.9v2.5c-1.8.1-3.2 1.6-3.2 3.4 0 1.9 1.5 3.4 3.4 3.4s3.4-1.5 3.4-3.4V3h2.6z"/></svg>
+        </a>
+        <a href="#" aria-label="Instagram">
+          <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7 3h10a4 4 0 0 1 4 4v10a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4V7a4 4 0 0 1 4-4zm10 1.8H7A2.2 2.2 0 0 0 4.8 7v10A2.2 2.2 0 0 0 7 19.2h10a2.2 2.2 0 0 0 2.2-2.2V7A2.2 2.2 0 0 0 17 4.8zM12 8.2A3.8 3.8 0 1 1 8.2 12 3.8 3.8 0 0 1 12 8.2zm0 1.6A2.2 2.2 0 1 0 14.2 12 2.2 2.2 0 0 0 12 9.8zM17.4 6.4a1 1 0 1 1-1 1 1 1 0 0 1 1-1z"/></svg>
+        </a>
+        <a href="#" aria-label="Facebook">
+          <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M14.5 8.5V6.8c0-.7.5-1 1.2-1H17V3h-2.1C12.2 3 11 4.4 11 6.6v1.9H9v2.7h2V21h3.5v-9.8h2.3l.4-2.7h-2.7z"/></svg>
+        </a>
+        <a href="#" aria-label="LinkedIn">
+          <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M6.5 9H4V20h2.5V9zM5.2 3.8A1.6 1.6 0 1 0 5.2 7a1.6 1.6 0 0 0 0-3.2zM20 20h-2.5v-5.6c0-1.6-.6-2.6-2-2.6a2.2 2.2 0 0 0-2 1.5 2 2 0 0 0-.1.9V20H11V9h2.4v1.5a3.4 3.4 0 0 1 3-1.7c2.2 0 3.6 1.4 3.6 4.5V20z"/></svg>
+        </a>
+        <a href="#" aria-label="X">
+          <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M14.7 10.3 21.4 3h-1.6l-5.8 6.4L9.2 3H3.4l7 10-7 7.7h1.6l6.1-6.8 4.9 6.8h5.8l-7.1-9.4zm-2.2 2.4-.7-1L5.6 4.3h2.4l4.5 6.2.7 1 6 8.2h-2.4l-4.9-6.9z"/></svg>
+        </a>
+      </nav>
     </div>
   </div>
 </footer>

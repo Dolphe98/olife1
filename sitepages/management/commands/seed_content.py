@@ -10,6 +10,7 @@ FRAGMENTS = [
         "image": "dust-combination-everything-exist-olife-fragment4.png",
         "title": "The Dust of Existence",
         "alt_text": "Olife fragment - The dust is a combination of everything that exists",
+        "date_display": "4 April 2026",
         "sort_order": 4,
     },
     {
@@ -17,6 +18,7 @@ FRAGMENTS = [
         "image": "no-witness-dark-side-olife-fragments3.png",
         "title": "No Witness Dark Side",
         "alt_text": "Olife fragment - no witness dark side",
+        "date_display": "28 March 2026",
         "sort_order": 3,
     },
     {
@@ -24,6 +26,7 @@ FRAGMENTS = [
         "image": "light-and-dark-duality-olife-fragments2.png",
         "title": "Light and Dark Duality",
         "alt_text": "Olife fragment - light and dark duality",
+        "date_display": "21 March 2026",
         "sort_order": 2,
     },
     {
@@ -31,6 +34,7 @@ FRAGMENTS = [
         "image": "DONTEVERFORGETfragments1.png",
         "title": "Don't Ever Forget",
         "alt_text": "Olife fragment - don't ever forget",
+        "date_display": "14 March 2026",
         "sort_order": 1,
     },
 ]
@@ -161,6 +165,7 @@ class Command(BaseCommand):
                     "title": item["title"],
                     "alt_text": item["alt_text"],
                     "image": item["image"],
+                    "date_display": item["date_display"],
                     "sort_order": item["sort_order"],
                     "is_published": True,
                 },

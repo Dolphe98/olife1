@@ -18,19 +18,17 @@ class PostSitemap(Sitemap):
 
 
 class FragmentSitemap(Sitemap):
-    """Fragments share the gallery URL (no per-fragment detail routes in v1)."""
-
     changefreq = "weekly"
     priority = 0.6
 
     def items(self):
-        # One entry for the gallery when any published fragment exists.
-        if Fragment.objects.filter(is_published=True).exists():
-            return ["fragments"]
-        return []
+        return Fragment.objects.filter(is_published=True)
+
+    def lastmod(self, obj):
+        return obj.created_at
 
     def location(self, obj):
-        return "/fragments/"
+        return f"/fragments/{obj.slug}/"
 
 
 class PageSitemap(Sitemap):
@@ -54,6 +52,7 @@ class StaticSitemap(Sitemap):
     def items(self):
         return [
             "/",
+            "/fragments/",
             "/blog/",
             "/about/",
             "/contact/",

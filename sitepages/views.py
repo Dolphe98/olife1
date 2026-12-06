@@ -46,26 +46,142 @@ def home(request):
         "sitepages/home.html",
         {
             "latest_fragments": _published_fragments()[:3],
-            "latest_posts": _published_posts()[:3],
+            "latest_posts": _published_posts()[:6],
+        },
+    )
+
+
+FRAGMENTS_PAGE_SIZE = 30
+FRAGMENTS_BATCH_SIZE = 6
+BLOG_PAGE_SIZE = 30
+BLOG_BATCH_SIZE = 6
+
+# Atmospheric stills already in static/images (site assets / free-to-use mood plates).
+FRAGMENTS_HERO_STILLS = (
+    {
+        "image": "hero-misty-road.jpg",
+        "alt": "A wet road disappearing into fog",
+        "date_display": "18 April 2017",
+    },
+    {
+        "image": "hero-moonlit-sea.jpg",
+        "alt": "Moonlight on a dark sea",
+        "date_display": "12 August 2016",
+    },
+    {
+        "image": "hero-fog-woods.jpg",
+        "alt": "Bare trees standing in heavy fog",
+        "date_display": "13 November 2017",
+    },
+    {
+        "image": "olife1.comsection1image2.jpg",
+        "alt": "Hands held up toward the light",
+        "date_display": "3 February 2025",
+    },
+    {
+        "image": "join-path-light.jpg",
+        "alt": "A path opening toward light",
+        "date_display": "9 January 2024",
+    },
+    {
+        "image": "join-hands-rise.jpg",
+        "alt": "Hands rising together",
+        "date_display": "22 June 2023",
+    },
+    {
+        "image": "join-sunrise-walk.jpg",
+        "alt": "Walking toward sunrise",
+        "date_display": "5 September 2022",
+    },
+    {
+        "image": "join-open-road.jpg",
+        "alt": "An open road at dusk",
+        "date_display": "14 December 2019",
+    },
+)
+
+
+@require_GET
+def fragments(request):
+    try:
+        page = max(1, int(request.GET.get("page", "1")))
+    except (TypeError, ValueError):
+        page = 1
+
+    qs = _published_fragments()
+    total = qs.count()
+    start = (page - 1) * FRAGMENTS_PAGE_SIZE
+    page_fragments = list(qs[start : start + FRAGMENTS_PAGE_SIZE])
+    has_next = start + FRAGMENTS_PAGE_SIZE < total
+    has_prev = page > 1
+
+    return render(
+        request,
+        "sitepages/fragments.html",
+        {
+            "fragments": page_fragments,
+            "fragments_page": page,
+            "fragments_has_next": has_next,
+            "fragments_has_prev": has_prev,
+            "fragments_batch_size": FRAGMENTS_BATCH_SIZE,
+            "fragments_page_size": FRAGMENTS_PAGE_SIZE,
+            "fragments_total": total,
+            "hero_stills": FRAGMENTS_HERO_STILLS,
         },
     )
 
 
 @require_GET
-def fragments(request):
+def fragment_detail(request, slug):
+    try:
+        fragment = _published_fragments().get(slug=slug)
+    except Fragment.DoesNotExist as exc:
+        raise Http404("Fragment not found.") from exc
     return render(
         request,
-        "sitepages/fragments.html",
-        {"fragments": _published_fragments()[:10]},
+        "sitepages/fragment_detail.html",
+        {"fragment": fragment},
     )
+
+
+# Blog landing hero — six stills (questions / deeper path mood).
+BLOG_HERO_STILLS = (
+    {"image": "Olife1.comBlogposts1e1.png"},
+    {"image": "Olife1.comBlogposts1e2.png"},
+    {"image": "Olife1.comBlogpostsarticles3s1e2.png"},
+    {"image": "hero-misty-road.jpg"},
+    {"image": "hero-fog-woods.jpg"},
+    {"image": "join-path-light.jpg"},
+)
 
 
 @require_GET
 def blog(request):
+    try:
+        page = max(1, int(request.GET.get("page", "1")))
+    except (TypeError, ValueError):
+        page = 1
+
+    qs = _published_posts()
+    total = qs.count()
+    start = (page - 1) * BLOG_PAGE_SIZE
+    page_posts = list(qs[start : start + BLOG_PAGE_SIZE])
+    has_next = start + BLOG_PAGE_SIZE < total
+    has_prev = page > 1
+
     return render(
         request,
         "sitepages/blog.html",
-        {"posts": _published_posts()},
+        {
+            "posts": page_posts,
+            "blog_page": page,
+            "blog_has_next": has_next,
+            "blog_has_prev": has_prev,
+            "blog_batch_size": BLOG_BATCH_SIZE,
+            "blog_page_size": BLOG_PAGE_SIZE,
+            "blog_total": total,
+            "hero_stills": BLOG_HERO_STILLS,
+        },
     )
 
 

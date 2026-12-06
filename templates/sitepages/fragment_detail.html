@@ -1,0 +1,49 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}{{ fragment.display_date }} — Fragments — Olife{% endblock %}
+{% block meta_description %}A fragment from Olife — {{ fragment.display_date }}.{% endblock %}
+
+{% block content %}
+<div class="container stack fragment-detail-page">
+  <section class="fragment-detail" aria-label="Fragment">
+    <p class="fragment-detail-date">
+      <a href="{% url 'fragment_detail' fragment.slug %}">{{ fragment.display_date }}</a>
+    </p>
+    <figure class="fragment-detail-frame">
+      <img
+        src="{% static 'images/' %}{{ fragment.image }}"
+        alt="{{ fragment.alt_text }}"
+        class="fragment-detail-image"
+      >
+    </figure>
+    <div class="fragment-detail-actions">
+      <a
+        href="{% static 'images/' %}{{ fragment.image }}"
+        class="btn-fragment-download"
+        download="{{ fragment.image }}"
+      >Download</a>
+    </div>
+  </section>
+
+  <section class="home-join" aria-labelledby="home-join-title">
+    <div class="home-join-stage">
+      <div class="home-join-images" aria-hidden="true">
+        <img src="{% static 'images/join-path-light.jpg' %}" alt="" class="home-join-photo home-join-photo-1">
+        <img src="{% static 'images/join-hands-rise.jpg' %}" alt="" class="home-join-photo home-join-photo-2">
+        <img src="{% static 'images/join-sunrise-walk.jpg' %}" alt="" class="home-join-photo home-join-photo-3">
+        <img src="{% static 'images/join-open-road.jpg' %}" alt="" class="home-join-photo home-join-photo-4">
+      </div>
+      <div class="home-join-panel">
+        <h2 id="home-join-title">
+          <a href="{% url 'contact' %}">Join Us</a>
+        </h2>
+        <p class="home-join-line">If this path is calling you, come sit with us.</p>
+        <a href="{% url 'contact' %}" class="btn-join-stage">Join Us</a>
+      </div>
+    </div>
+  </section>
+
+  {% include "partials/footer.html" %}
+</div>
+{% endblock %}
