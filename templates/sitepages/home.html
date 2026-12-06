@@ -24,7 +24,7 @@
       <a id="latest-fragments-title" href="{% url 'fragments' %}" class="section-title">Latest Fragments <span class="arrow">→</span></a>
     </div>
     {% if latest_fragments %}
-    <div class="fragment-marquee">
+    <div class="fragment-marquee" data-marquee tabindex="0" role="region" aria-label="Latest Fragments, scroll sideways">
       <div class="fragment-track">
         <ul class="fragment-set">
           {% for fragment in latest_fragments %}
@@ -72,7 +72,7 @@
       <a id="latest-articles-title" href="{% url 'blog' %}" class="section-title">Latest Articles <span class="arrow">→</span></a>
     </div>
     {% if latest_posts %}
-    <div class="article-marquee">
+    <div class="article-marquee" data-marquee tabindex="0" role="region" aria-label="Latest Articles, scroll sideways">
       <div class="article-track">
         <ul class="article-set">
           {% for post in latest_posts %}
