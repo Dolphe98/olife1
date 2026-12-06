@@ -117,9 +117,20 @@ class Fragment(models.Model):
         related_name="fragments",
     )
     caption = models.TextField(blank=True)
+    date_display = models.CharField(
+        max_length=64,
+        blank=True,
+        help_text="Human-facing date label shown with the fragment image.",
+    )
     sort_order = models.PositiveIntegerField(default=0)
     is_published = models.BooleanField(default=True)
     created_at = models.DateTimeField(auto_now_add=True)
+
+    @property
+    def display_date(self):
+        if self.date_display:
+            return self.date_display
+        return self.created_at.strftime("%d %B %Y")
 
     class Meta:
         ordering = ["-sort_order", "-id"]

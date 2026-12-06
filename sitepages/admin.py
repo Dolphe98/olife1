@@ -26,9 +26,9 @@ class PostAdmin(admin.ModelAdmin):
 
 @admin.register(Fragment)
 class FragmentAdmin(admin.ModelAdmin):
-    list_display = ("title", "slug", "sort_order", "is_published")
+    list_display = ("title", "slug", "date_display", "sort_order", "is_published")
     list_filter = ("is_published",)
-    search_fields = ("title", "alt_text", "slug")
+    search_fields = ("title", "alt_text", "slug", "date_display")
     prepopulated_fields = {"slug": ("title",)}
 
 

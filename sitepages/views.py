@@ -51,12 +51,81 @@ def home(request):
     )
 
 
+FRAGMENTS_PAGE_SIZE = 30
+FRAGMENTS_BATCH_SIZE = 6
+
+# Atmospheric stills already in static/images (site assets / free-to-use mood plates).
+FRAGMENTS_HERO_STILLS = (
+    {
+        "image": "hero-misty-road.jpg",
+        "alt": "A wet road disappearing into fog",
+        "date_display": "18 April 2017",
+    },
+    {
+        "image": "hero-moonlit-sea.jpg",
+        "alt": "Moonlight on a dark sea",
+        "date_display": "12 August 2016",
+    },
+    {
+        "image": "hero-fog-woods.jpg",
+        "alt": "Bare trees standing in heavy fog",
+        "date_display": "13 November 2017",
+    },
+    {
+        "image": "olife1.comsection1image2.jpg",
+        "alt": "Hands held up toward the light",
+        "date_display": "3 February 2025",
+    },
+    {
+        "image": "join-path-light.jpg",
+        "alt": "A path opening toward light",
+        "date_display": "9 January 2024",
+    },
+    {
+        "image": "join-hands-rise.jpg",
+        "alt": "Hands rising together",
+        "date_display": "22 June 2023",
+    },
+    {
+        "image": "join-sunrise-walk.jpg",
+        "alt": "Walking toward sunrise",
+        "date_display": "5 September 2022",
+    },
+    {
+        "image": "join-open-road.jpg",
+        "alt": "An open road at dusk",
+        "date_display": "14 December 2019",
+    },
+)
+
+
 @require_GET
 def fragments(request):
+    try:
+        page = max(1, int(request.GET.get("page", "1")))
+    except (TypeError, ValueError):
+        page = 1
+
+    qs = _published_fragments()
+    total = qs.count()
+    start = (page - 1) * FRAGMENTS_PAGE_SIZE
+    page_fragments = list(qs[start : start + FRAGMENTS_PAGE_SIZE])
+    has_next = start + FRAGMENTS_PAGE_SIZE < total
+    has_prev = page > 1
+
     return render(
         request,
         "sitepages/fragments.html",
-        {"fragments": _published_fragments()[:10]},
+        {
+            "fragments": page_fragments,
+            "fragments_page": page,
+            "fragments_has_next": has_next,
+            "fragments_has_prev": has_prev,
+            "fragments_batch_size": FRAGMENTS_BATCH_SIZE,
+            "fragments_page_size": FRAGMENTS_PAGE_SIZE,
+            "fragments_total": total,
+            "hero_stills": FRAGMENTS_HERO_STILLS,
+        },
     )
 
 
