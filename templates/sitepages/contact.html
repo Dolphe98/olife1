@@ -5,74 +5,166 @@
 {% block meta_description %}Send a message or subscribe to the Olife newsletter.{% endblock %}
 
 {% block content %}
-<div class="container stack-md">
-  <section class="contact-quote">
-    <h1>“At <span class="brand">Olife</span>, we provide a judgment-free space.”</h1>
-    <div class="rule" style="margin:0 auto"></div>
+<div class="container stack contact-page">
+  <section class="contact-panel contact-panel-hero" id="judgment-free" aria-labelledby="contact-hero-title">
+    <div class="contact-panel-stage" aria-hidden="true">
+      <figure class="contact-panel-tile contact-panel-tile-1">
+        <img src="{% static 'images/join-path-light.jpg' %}" alt="">
+      </figure>
+      <figure class="contact-panel-tile contact-panel-tile-2">
+        <img src="{% static 'images/join-sunrise-walk.jpg' %}" alt="">
+      </figure>
+      <figure class="contact-panel-tile contact-panel-tile-3">
+        <img src="{% static 'images/join-hands-rise.jpg' %}" alt="">
+      </figure>
+      <figure class="contact-panel-tile contact-panel-tile-4">
+        <img src="{% static 'images/olifecontact1.jpg' %}" alt="">
+      </figure>
+    </div>
+    <div class="contact-panel-copy contact-panel-copy-warm">
+      <h1 id="contact-hero-title">
+        <a href="#judgment-free">At <span class="brand">Olife</span>, we provide a judgment-free space.</a>
+      </h1>
+    </div>
   </section>
 
-  {% if messages %}
-  <ul class="flash-list">
-    {% for message in messages %}
-    <li class="flash">{{ message }}</li>
-    {% endfor %}
-  </ul>
-  {% endif %}
-
-  <section class="form-wrap">
-    <div class="form-head">
-      <h3>Send a Message</h3>
-      <p>We value your curiosity</p>
+  <section class="contact-panel contact-panel-wa" id="community" aria-labelledby="contact-wa-title">
+    <div class="contact-panel-stage" aria-hidden="true">
+      <figure class="contact-panel-tile contact-panel-tile-1">
+        <img src="{% static 'images/join-open-road.jpg' %}" alt="">
+      </figure>
+      <figure class="contact-panel-tile contact-panel-tile-2">
+        <img src="{% static 'images/olife1.comsection1image2.jpg' %}" alt="">
+      </figure>
+      <figure class="contact-panel-tile contact-panel-tile-3">
+        <img src="{% static 'images/hero-misty-road.jpg' %}" alt="">
+      </figure>
+      <figure class="contact-panel-tile contact-panel-tile-4">
+        <img src="{% static 'images/join-hands-rise.jpg' %}" alt="">
+      </figure>
     </div>
+    <div class="contact-panel-copy contact-panel-copy-green">
+      <h2 id="contact-wa-title">
+        <a href="#community">Sit with us</a>
+      </h2>
+      <p>If this path is calling you, come into the circle — quiet company, open questions, no performance.</p>
+      <div class="contact-wa-actions">
+        <a
+          class="btn-wa btn-wa-group"
+          href="https://chat.whatsapp.com/H3j7yRTaKIvLFA8xNNjJ2S?s=cl&amp;p=a&amp;iam=2"
+          target="_blank"
+          rel="noopener noreferrer"
+        >Join WhatsApp Group</a>
+        <a
+          class="btn-wa btn-wa-channel"
+          href="https://whatsapp.com/channel/0029VbChk337oQhilYhgdA0Z"
+          target="_blank"
+          rel="noopener noreferrer"
+        >Join WhatsApp Channel</a>
+      </div>
+    </div>
+  </section>
 
-    <form method="post" class="form-grid" novalidate>
-      {% csrf_token %}
-      <input type="hidden" name="form_type" value="contact">
-      <div class="field">
-        <label for="first_name">First Name</label>
-        <input id="first_name" type="text" name="first_name" required placeholder="John">
+  <section class="contact-panel contact-panel-message" id="send-message" aria-labelledby="contact-message-title">
+    <div class="contact-panel-stage" aria-hidden="true">
+      <figure class="contact-panel-tile contact-panel-tile-1">
+        <img src="{% static 'images/hero-moonlit-sea.jpg' %}" alt="">
+      </figure>
+      <figure class="contact-panel-tile contact-panel-tile-2">
+        <img src="{% static 'images/hero-fog-woods.jpg' %}" alt="">
+      </figure>
+      <figure class="contact-panel-tile contact-panel-tile-3">
+        <img src="{% static 'images/olife1.comsection1image1.jpg' %}" alt="">
+      </figure>
+      <figure class="contact-panel-tile contact-panel-tile-4">
+        <img src="{% static 'images/join-path-light.jpg' %}" alt="">
+      </figure>
+    </div>
+    <div class="contact-panel-copy contact-panel-copy-form">
+      {% if messages %}
+      <ul class="flash-list">
+        {% for message in messages %}
+        <li class="flash">{{ message }}</li>
+        {% endfor %}
+      </ul>
+      {% endif %}
+
+      <div class="form-head">
+        <h2 id="contact-message-title">
+          <a href="#send-message">Send a Message</a>
+        </h2>
+        <p>We value your curiosity</p>
       </div>
-      <div class="field">
-        <label for="last_name">Last Name</label>
-        <input id="last_name" type="text" name="last_name" required placeholder="Doe">
-      </div>
-      <div class="field">
-        <label for="email">Email Address</label>
-        <input id="email" type="email" name="email" required placeholder="john@example.com">
-      </div>
-      <div class="field">
-        <label for="phone">Phone (Optional)</label>
-        <input id="phone" type="tel" name="phone" placeholder="+1 …">
-      </div>
-      <div class="field full">
-        <label for="subject">Subject</label>
-        <input id="subject" type="text" name="subject" required placeholder="Deep Questions">
-      </div>
-      <div class="field full">
-        <label for="message">Message</label>
-        <textarea id="message" name="message" rows="5" required placeholder="Share your thoughts..."></textarea>
-      </div>
-      <button type="submit" class="btn-submit">Send Message</button>
-    </form>
+
+      <form method="post" class="form-grid" novalidate>
+        {% csrf_token %}
+        <input type="hidden" name="form_type" value="contact">
+        <div class="field">
+          <label for="first_name">First Name</label>
+          <input id="first_name" type="text" name="first_name" required placeholder="John">
+        </div>
+        <div class="field">
+          <label for="last_name">Last Name</label>
+          <input id="last_name" type="text" name="last_name" required placeholder="Doe">
+        </div>
+        <div class="field">
+          <label for="email">Email Address</label>
+          <input id="email" type="email" name="email" required placeholder="john@example.com">
+        </div>
+        <div class="field">
+          <label for="phone">Phone (Optional)</label>
+          <input id="phone" type="tel" name="phone" placeholder="+1 …">
+        </div>
+        <div class="field full">
+          <label for="subject">Subject</label>
+          <input id="subject" type="text" name="subject" required placeholder="Deep Questions">
+        </div>
+        <div class="field full">
+          <label for="message">Message</label>
+          <textarea id="message" name="message" rows="5" required placeholder="Share your thoughts..."></textarea>
+        </div>
+        <button type="submit" class="btn-submit">Send Message</button>
+      </form>
+    </div>
   </section>
 
   {% if FEATURE_NEWSLETTER %}
-  <form method="post" class="newsletter">
-    {% csrf_token %}
-    <input type="hidden" name="form_type" value="newsletter">
-    <h2>The Newsletter</h2>
-    <p>Subscribe to receive our latest fragments directly in your inbox.</p>
-    <div class="newsletter-row">
-      <input
-        type="email"
-        name="email"
-        required
-        aria-label="Email address for newsletter"
-        placeholder="your@email.com"
-      >
-      <button type="submit">Subscribe</button>
+  <section class="contact-panel contact-panel-news" id="newsletter" aria-labelledby="contact-news-title">
+    <div class="contact-panel-stage" aria-hidden="true">
+      <figure class="contact-panel-tile contact-panel-tile-1">
+        <img src="{% static 'images/join-sunrise-walk.jpg' %}" alt="">
+      </figure>
+      <figure class="contact-panel-tile contact-panel-tile-2">
+        <img src="{% static 'images/olifecontact1.jpg' %}" alt="">
+      </figure>
+      <figure class="contact-panel-tile contact-panel-tile-3">
+        <img src="{% static 'images/join-open-road.jpg' %}" alt="">
+      </figure>
+      <figure class="contact-panel-tile contact-panel-tile-4">
+        <img src="{% static 'images/hero-misty-road.jpg' %}" alt="">
+      </figure>
     </div>
-  </form>
+    <div class="contact-panel-copy contact-panel-copy-sky">
+      <form method="post" class="contact-newsletter" novalidate>
+        {% csrf_token %}
+        <input type="hidden" name="form_type" value="newsletter">
+        <h2 id="contact-news-title">
+          <a href="#newsletter">The Newsletter</a>
+        </h2>
+        <p>Subscribe to receive our latest fragments directly in your inbox.</p>
+        <div class="newsletter-row">
+          <input
+            type="email"
+            name="email"
+            required
+            aria-label="Email address for newsletter"
+            placeholder="your@email.com"
+          >
+          <button type="submit">Subscribe</button>
+        </div>
+      </form>
+    </div>
+  </section>
   {% endif %}
 
   {% include "partials/footer.html" %}
