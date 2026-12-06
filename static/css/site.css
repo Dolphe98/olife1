@@ -1841,6 +1841,194 @@ img {
   font-style: italic;
 }
 
+/* Blog page (Chronicles) */
+.blog-page {
+  background:
+    radial-gradient(ellipse 90% 55% at 50% -8%, rgba(186, 230, 253, 0.16), transparent 62%),
+    radial-gradient(ellipse 70% 45% at 0% 40%, rgba(6, 182, 212, 0.1), transparent 55%),
+    radial-gradient(ellipse 55% 40% at 100% 70%, rgba(255, 255, 255, 0.06), transparent 50%);
+}
+
+.blog-hero {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: calc(100% + 3rem);
+  min-height: calc(100svh - 14.5rem);
+  margin: 0 -1.5rem calc((8rem + 2.5rem) / 3 - 8rem);
+  padding: 0.55rem;
+  overflow: hidden;
+  border-radius: 1.1rem;
+}
+
+.blog-hero-stage {
+  position: absolute;
+  inset: 0.35rem;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  grid-template-rows: repeat(2, 1fr);
+  gap: 0.4rem;
+  z-index: 1;
+}
+
+.blog-hero-tile {
+  position: relative;
+  margin: 0;
+  overflow: hidden;
+  border-radius: 0.85rem;
+  border: 1px solid rgba(243, 239, 230, 0.12);
+  animation: blog-hero-drift 15s ease-in-out infinite;
+}
+
+.blog-hero-tile img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transform: scale(1.08);
+  animation: blog-hero-ken 24s ease-in-out infinite alternate;
+}
+
+.blog-hero-tile-1 { animation-delay: 0s; }
+.blog-hero-tile-2 { animation-delay: -2.2s; }
+.blog-hero-tile-3 { animation-delay: -4.4s; }
+.blog-hero-tile-4 { animation-delay: -1.1s; }
+.blog-hero-tile-5 { animation-delay: -3.3s; }
+.blog-hero-tile-6 { animation-delay: -5.5s; }
+
+.blog-hero-stage::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(ellipse 70% 55% at 50% 45%, rgba(7, 9, 12, 0.16), rgba(7, 9, 12, 0.58)),
+    linear-gradient(180deg, rgba(186, 230, 253, 0.14), transparent 42%);
+  pointer-events: none;
+}
+
+.blog-hero-copy {
+  position: relative;
+  z-index: 20;
+  width: min(100% - 0.6rem, 34rem);
+  padding: 1.25rem 1.1rem;
+  text-align: center;
+  border-radius: 1.25rem;
+  border: 1px solid rgba(186, 230, 253, 0.22);
+  background:
+    radial-gradient(ellipse 90% 60% at 50% 0%, rgba(186, 230, 253, 0.2), transparent 64%),
+    rgba(7, 9, 12, 0.72);
+  box-shadow: 0 16px 36px rgba(0, 0, 0, 0.38);
+  backdrop-filter: blur(8px);
+}
+
+.blog-hero-copy h1 {
+  margin: 0 0 0.7rem;
+  font-size: clamp(1.85rem, 7.5vw, 2.55rem);
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  color: #f3efe6;
+}
+
+.blog-hero-copy h1 a,
+.blog-hero-line a {
+  color: inherit;
+}
+
+.blog-hero-copy h1 a:focus-visible,
+.blog-hero-line a:focus-visible {
+  outline: 2px solid #bae6fd;
+  outline-offset: 4px;
+}
+
+.blog-hero-line {
+  margin: 0;
+  font-size: clamp(0.95rem, 3.4vw, 1.12rem);
+  font-weight: 500;
+  line-height: 1.45;
+  color: #d5e8f4;
+  animation: hero-line 2.8s ease-in-out infinite;
+}
+
+@keyframes blog-hero-drift {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-5px); }
+}
+
+@keyframes blog-hero-ken {
+  from { transform: scale(1.05); }
+  to { transform: scale(1.14); }
+}
+
+.blog-gallery {
+  background:
+    radial-gradient(ellipse 80% 90% at 50% 0%, rgba(186, 230, 253, 0.12), transparent 68%),
+    radial-gradient(ellipse 50% 60% at 100% 40%, rgba(255, 255, 255, 0.05), transparent 55%);
+}
+
+.blog-rows {
+  display: grid;
+  gap: 0.85rem;
+}
+
+.blog-row .article-card {
+  height: 14rem;
+}
+
+.blog-more-wrap {
+  display: grid;
+  justify-items: center;
+  gap: 0.75rem;
+  margin-top: 1.75rem;
+}
+
+.blog-end {
+  margin: 0;
+  color: var(--text-secondary);
+  font-size: 0.95rem;
+}
+
+@media (min-width: 768px) {
+  .blog-hero {
+    min-height: calc(100svh - 10rem);
+    margin-bottom: calc((12rem + 2.5rem) / 3 - 12rem);
+    padding: 0.7rem;
+  }
+
+  .blog-hero-copy {
+    padding: 1.7rem 1.9rem;
+  }
+
+  .blog-hero-copy h1 {
+    font-size: clamp(2.3rem, 3.8vw, 3rem);
+  }
+
+  .blog-hero-line {
+    font-size: 1.15rem;
+  }
+
+  .blog-row .article-card {
+    height: 16.5rem;
+  }
+
+  .blog-rows {
+    gap: 1rem;
+  }
+}
+
+@media (max-width: 639px) {
+  .blog-hero-stage {
+    grid-template-columns: repeat(2, 1fr);
+    grid-template-rows: repeat(3, 1fr);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .blog-hero-tile,
+  .blog-hero-tile img,
+  .blog-hero-line {
+    animation: none !important;
+  }
+}
+
 /* Fragments page */
 .fragments-page {
   background:

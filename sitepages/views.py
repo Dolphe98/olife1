@@ -53,6 +53,8 @@ def home(request):
 
 FRAGMENTS_PAGE_SIZE = 30
 FRAGMENTS_BATCH_SIZE = 6
+BLOG_PAGE_SIZE = 30
+BLOG_BATCH_SIZE = 6
 
 # Atmospheric stills already in static/images (site assets / free-to-use mood plates).
 FRAGMENTS_HERO_STILLS = (
@@ -142,12 +144,44 @@ def fragment_detail(request, slug):
     )
 
 
+# Blog landing hero — six stills (questions / deeper path mood).
+BLOG_HERO_STILLS = (
+    {"image": "Olife1.comBlogposts1e1.png"},
+    {"image": "Olife1.comBlogposts1e2.png"},
+    {"image": "Olife1.comBlogpostsarticles3s1e2.png"},
+    {"image": "hero-misty-road.jpg"},
+    {"image": "hero-fog-woods.jpg"},
+    {"image": "join-path-light.jpg"},
+)
+
+
 @require_GET
 def blog(request):
+    try:
+        page = max(1, int(request.GET.get("page", "1")))
+    except (TypeError, ValueError):
+        page = 1
+
+    qs = _published_posts()
+    total = qs.count()
+    start = (page - 1) * BLOG_PAGE_SIZE
+    page_posts = list(qs[start : start + BLOG_PAGE_SIZE])
+    has_next = start + BLOG_PAGE_SIZE < total
+    has_prev = page > 1
+
     return render(
         request,
         "sitepages/blog.html",
-        {"posts": _published_posts()},
+        {
+            "posts": page_posts,
+            "blog_page": page,
+            "blog_has_next": has_next,
+            "blog_has_prev": has_prev,
+            "blog_batch_size": BLOG_BATCH_SIZE,
+            "blog_page_size": BLOG_PAGE_SIZE,
+            "blog_total": total,
+            "hero_stills": BLOG_HERO_STILLS,
+        },
     )
 
 

@@ -168,7 +168,7 @@
   }
 
   document.querySelectorAll("[data-marquee]").forEach(function (el) {
-    if (el.closest("[data-fragments-gallery]")) return;
+    if (el.closest("[data-fragments-gallery], [data-blog-gallery]")) return;
     initMarquee(el);
   });
 
@@ -256,6 +256,126 @@
     }
 
     var tracks = rows.querySelectorAll(".fragment-track");
+    var packs = [rowA, rowB];
+    for (var r = 0; r < tracks.length; r++) {
+      var live = tracks[r].querySelector('[data-set="live"]');
+      var clone = tracks[r].querySelector('[data-set="clone"]');
+      fillSet(live, packs[r] || [], false);
+      fillSet(clone, packs[r] || [], true);
+    }
+
+    if (typeof window.olifeInitMarquees === "function") {
+      window.olifeInitMarquees(rows);
+    }
+    syncControls();
+  }
+
+  function syncControls() {
+    var allShown = visible >= items.length;
+    if (moreBtn) {
+      if (!allShown) {
+        moreBtn.hidden = false;
+        moreBtn.textContent = "See more";
+      } else {
+        moreBtn.hidden = true;
+      }
+    }
+    if (olderBtn) {
+      olderBtn.hidden = !(allShown && hasNext && nextUrl);
+    }
+    if (endNote) {
+      endNote.hidden = !(allShown && !hasNext);
+    }
+  }
+
+  if (moreBtn) {
+    moreBtn.addEventListener("click", function () {
+      visible = Math.min(items.length, visible + batch);
+      renderRows();
+    });
+  }
+
+  renderRows();
+})();
+
+(function () {
+  var gallery = document.querySelector("[data-blog-gallery]");
+  if (!gallery) return;
+
+  var dataEl = document.getElementById("blog-gallery-data");
+  if (!dataEl) return;
+
+  var items = [];
+  try {
+    items = JSON.parse(dataEl.textContent || "[]");
+  } catch (err) {
+    items = [];
+  }
+  if (!items.length) return;
+
+  var batch = parseInt(gallery.getAttribute("data-batch-size") || "6", 10) || 6;
+  var hasNext = gallery.getAttribute("data-has-next") === "1";
+  var nextUrl = gallery.getAttribute("data-next-url") || "";
+  var visible = Math.min(batch, items.length);
+  var moreBtn = gallery.querySelector("[data-blog-more]");
+  var olderBtn = gallery.querySelector("[data-blog-older]");
+  var endNote = gallery.querySelector("[data-blog-end]");
+  var rows = gallery.querySelector("[data-blog-rows]");
+
+  function esc(value) {
+    return String(value == null ? "" : value)
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;")
+      .replace(/'/g, "&#39;");
+  }
+
+  function cardHtml(item, tabIndex) {
+    var tab = tabIndex == null ? "" : ' tabindex="' + tabIndex + '"';
+    return (
+      "<li>" +
+        '<a href="' + esc(item.href) + '" class="article-card"' + tab + ">" +
+          '<div class="article-card-media">' +
+            '<img src="' + esc(item.image) + '" alt="' + esc(item.title) + '">' +
+          "</div>" +
+          "<h3>" + esc(item.title) + "</h3>" +
+          '<span class="post-date">' + esc(item.date) + "</span>" +
+        "</a>" +
+      "</li>"
+    );
+  }
+
+  function fillSet(ul, list, clone) {
+    if (!ul) return;
+    var html = "";
+    for (var i = 0; i < list.length; i++) {
+      html += cardHtml(list[i], clone ? -1 : null);
+    }
+    while (list.length && html.split("</li>").length - 1 < 4) {
+      for (var j = 0; j < list.length; j++) {
+        html += cardHtml(list[j], -1);
+        if (html.split("</li>").length - 1 >= 4) break;
+      }
+    }
+    ul.innerHTML = html || '<li class="blog-empty-slot"></li>';
+  }
+
+  function renderRows() {
+    var slice = items.slice(0, visible);
+    var rowA = [];
+    var rowB = [];
+    for (var i = 0; i < slice.length; i++) {
+      (i % 2 === 0 ? rowA : rowB).push(slice[i]);
+    }
+    if (!rowB.length && rowA.length > 1) {
+      rowB = rowA.splice(Math.ceil(rowA.length / 2));
+    }
+    if (!rowB.length && rowA.length) {
+      rowB = rowA.slice();
+    }
+
+    var tracks = rows.querySelectorAll(".article-track");
     var packs = [rowA, rowB];
     for (var r = 0; r < tracks.length; r++) {
       var live = tracks[r].querySelector('[data-set="live"]');
