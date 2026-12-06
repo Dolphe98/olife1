@@ -1051,14 +1051,9 @@ img {
 .fragment-marquee {
   width: 100vw;
   margin-left: calc(50% - 50vw);
-  overflow-x: auto;
-  overflow-y: hidden;
-  overscroll-behavior-x: contain;
-  -webkit-overflow-scrolling: touch;
-  touch-action: pan-x;
+  overflow: hidden;
+  touch-action: pan-y;
   cursor: grab;
-  scrollbar-width: thin;
-  scrollbar-color: rgba(232, 237, 242, 0.35) transparent;
   background: transparent;
   -webkit-mask-image: linear-gradient(90deg, transparent, #000 1rem, #000 calc(100% - 1rem), transparent);
   mask-image: linear-gradient(90deg, transparent, #000 1rem, #000 calc(100% - 1rem), transparent);
@@ -1068,18 +1063,11 @@ img {
   cursor: grabbing;
 }
 
-.fragment-marquee::-webkit-scrollbar {
-  height: 4px;
-}
-
-.fragment-marquee::-webkit-scrollbar-thumb {
-  background: rgba(232, 237, 242, 0.35);
-  border-radius: 999px;
-}
-
 .fragment-track {
   display: flex;
   width: max-content;
+  animation: fragments-rtl 32s linear infinite;
+  will-change: transform;
 }
 
 .fragment-set {
@@ -1094,7 +1082,21 @@ img {
   display: flex;
 }
 
+@keyframes fragments-rtl {
+  from { transform: translateX(0); }
+  to { transform: translateX(-50%); }
+}
+
 @media (prefers-reduced-motion: reduce) {
+  .fragment-track {
+    animation: none !important;
+  }
+
+  .fragment-marquee {
+    overflow-x: auto;
+    touch-action: pan-x;
+  }
+
   .fragment-set[aria-hidden="true"] {
     display: none;
   }
@@ -1206,14 +1208,9 @@ img {
 .article-marquee {
   width: 100vw;
   margin-left: calc(50% - 50vw);
-  overflow-x: auto;
-  overflow-y: hidden;
-  overscroll-behavior-x: contain;
-  -webkit-overflow-scrolling: touch;
-  touch-action: pan-x;
+  overflow: hidden;
+  touch-action: pan-y;
   cursor: grab;
-  scrollbar-width: thin;
-  scrollbar-color: rgba(232, 237, 242, 0.35) transparent;
   background: transparent;
   -webkit-mask-image: linear-gradient(90deg, transparent, #000 1rem, #000 calc(100% - 1rem), transparent);
   mask-image: linear-gradient(90deg, transparent, #000 1rem, #000 calc(100% - 1rem), transparent);
@@ -1223,18 +1220,11 @@ img {
   cursor: grabbing;
 }
 
-.article-marquee::-webkit-scrollbar {
-  height: 4px;
-}
-
-.article-marquee::-webkit-scrollbar-thumb {
-  background: rgba(232, 237, 242, 0.35);
-  border-radius: 999px;
-}
-
 .article-track {
   display: flex;
   width: max-content;
+  animation: articles-rtl 32s linear infinite;
+  will-change: transform;
 }
 
 .article-set {
@@ -1249,9 +1239,23 @@ img {
   display: flex;
 }
 
+@keyframes articles-rtl {
+  from { transform: translateX(0); }
+  to { transform: translateX(-50%); }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .latest-articles::before {
     animation: none !important;
+  }
+
+  .article-track {
+    animation: none !important;
+  }
+
+  .article-marquee {
+    overflow-x: auto;
+    touch-action: pan-x;
   }
 
   .article-set[aria-hidden="true"] {

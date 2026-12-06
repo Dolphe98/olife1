@@ -25,38 +25,101 @@
 })();
 
 (function () {
-  // Same pace as the old CSS marquee (full loop ~32s). Cards drift right → left.
   var LOOP_MS = 32000;
   var DRAG_CLICK_PX = 6;
+  var WHEEL_RESUME_MS = 90;
   var reduced = window.matchMedia("(prefers-reduced-motion: reduce)");
 
-  function loopWidth(el) {
-    var track = el.querySelector(".fragment-track, .article-track");
-    if (!track) return 0;
-    return track.scrollWidth / 2;
+  function trackOf(el) {
+    return el.querySelector(".fragment-track, .article-track");
   }
 
-  function wrapScroll(el) {
-    var half = loopWidth(el);
-    if (half <= 0) return;
-    while (el.scrollLeft >= half) el.scrollLeft -= half;
-    while (el.scrollLeft < 0) el.scrollLeft += half;
+  function animOf(track) {
+    if (!track || typeof track.getAnimations !== "function") return null;
+    var list = track.getAnimations();
+    return list.length ? list[0] : null;
+  }
+
+  function loopWidth(track) {
+    return track ? track.scrollWidth / 2 : 0;
+  }
+
+  function scrub(track, dxPx) {
+    var anim = animOf(track);
+    var half = loopWidth(track);
+    if (!anim || half <= 0) return;
+    var duration = LOOP_MS;
+    var timing = anim.effect && anim.effect.getTiming ? anim.effect.getTiming() : null;
+    if (timing && typeof timing.duration === "number" && timing.duration > 0) {
+      duration = timing.duration;
+    }
+    // Swipe left (dx < 0) advances the right→left drift; swipe right rewinds.
+    var next = (anim.currentTime || 0) - (dxPx / half) * duration;
+    next = ((next % duration) + duration) % duration;
+    anim.currentTime = next;
+  }
+
+  function play(track) {
+    var anim = animOf(track);
+    if (anim && anim.playState !== "running") anim.play();
+  }
+
+  function pause(track) {
+    var anim = animOf(track);
+    if (anim && anim.playState === "running") anim.pause();
   }
 
   function initMarquee(el) {
-    var holding = false;
-    var dragging = false;
-    var moved = false;
-    var ignoreScroll = 0;
-    var pointerId = null;
-    var startX = 0;
-    var startScroll = 0;
-    var last = performance.now();
+    if (reduced.matches) return;
 
-    function markProgrammatic() {
-      // scroll events can fire after scrollLeft changes; ignore those so motion
-      // is not treated as a user pause.
-      ignoreScroll = performance.now() + 50;
+    var track = trackOf(el);
+    if (!track) return;
+
+    var pointerId = null;
+    var lastX = 0;
+    var moved = false;
+    var scrolling = false;
+    var wheelTimer = null;
+
+    function startScroll(event) {
+      if (pointerId !== null) return;
+      if (event.pointerType === "mouse" && event.button !== 0) return;
+      pointerId = event.pointerId;
+      lastX = event.clientX;
+      moved = false;
+      scrolling = false;
+      try {
+        el.setPointerCapture(pointerId);
+      } catch (err) { /* ignore */ }
+    }
+
+    function moveScroll(event) {
+      if (event.pointerId !== pointerId) return;
+      var dx = event.clientX - lastX;
+      lastX = event.clientX;
+      if (!dx) return;
+      if (Math.abs(dx) > DRAG_CLICK_PX || scrolling) {
+        if (!scrolling) {
+          scrolling = true;
+          moved = true;
+          pause(track);
+          el.classList.add("is-dragging");
+        }
+        scrub(track, dx);
+      }
+    }
+
+    function endScroll(event) {
+      if (pointerId === null) return;
+      if (event && event.pointerId != null && event.pointerId !== pointerId) return;
+      pointerId = null;
+      el.classList.remove("is-dragging");
+      try {
+        if (event && event.pointerId != null) el.releasePointerCapture(event.pointerId);
+      } catch (err) { /* ignore */ }
+      // User stopped scrolling → infinite motion continues from here.
+      if (scrolling) play(track);
+      scrolling = false;
     }
 
     function onWheel(event) {
@@ -65,53 +128,14 @@
         : event.deltaY;
       if (!delta) return;
       event.preventDefault();
-      markProgrammatic();
-      el.scrollLeft += delta;
-      wrapScroll(el);
-      // Motion keeps going — wheel only nudges position.
-    }
-
-    function onPointerDown(event) {
-      holding = true;
-      last = performance.now();
-
-      if (event.pointerType !== "mouse") {
-        // Phone: native swipe scrolls; hold pauses auto only while finger is down.
-        return;
-      }
-      if (event.button !== 0) return;
-
-      dragging = true;
-      moved = false;
-      pointerId = event.pointerId;
-      startX = event.clientX;
-      startScroll = el.scrollLeft;
+      pause(track);
+      scrub(track, -delta);
       el.classList.add("is-dragging");
-      try {
-        el.setPointerCapture(pointerId);
-      } catch (err) { /* ignore */ }
-    }
-
-    function onPointerMove(event) {
-      if (!dragging || event.pointerId !== pointerId) return;
-      var dx = event.clientX - startX;
-      if (Math.abs(dx) > DRAG_CLICK_PX) moved = true;
-      markProgrammatic();
-      el.scrollLeft = startScroll - dx;
-      wrapScroll(el);
-    }
-
-    function onPointerUp(event) {
-      if (event.pointerType === "mouse" && event.pointerId !== pointerId) return;
-      holding = false;
-      dragging = false;
-      pointerId = null;
-      el.classList.remove("is-dragging");
-      try {
-        if (event.pointerId != null) el.releasePointerCapture(event.pointerId);
-      } catch (err) { /* ignore */ }
-      last = performance.now();
-      // Motion resumes immediately — scroll + motion both stay available.
+      if (wheelTimer) window.clearTimeout(wheelTimer);
+      wheelTimer = window.setTimeout(function () {
+        el.classList.remove("is-dragging");
+        play(track);
+      }, WHEEL_RESUME_MS);
     }
 
     function onClickCapture(event) {
@@ -121,34 +145,15 @@
       moved = false;
     }
 
-    function onScroll() {
-      if (performance.now() < ignoreScroll) return;
-      wrapScroll(el);
-      // Do not pause here. Async scroll events from auto-motion used to kill motion.
-    }
-
+    el.addEventListener("pointerdown", startScroll);
+    el.addEventListener("pointermove", moveScroll);
+    el.addEventListener("pointerup", endScroll);
+    el.addEventListener("pointercancel", endScroll);
     el.addEventListener("wheel", onWheel, { passive: false });
-    el.addEventListener("pointerdown", onPointerDown);
-    el.addEventListener("pointermove", onPointerMove);
-    el.addEventListener("pointerup", onPointerUp);
-    el.addEventListener("pointercancel", onPointerUp);
     el.addEventListener("click", onClickCapture, true);
-    el.addEventListener("scroll", onScroll, { passive: true });
 
-    function tick(now) {
-      var half = loopWidth(el);
-      // Continuous right → left motion unless the user is actively holding/dragging.
-      if (half > 0 && !reduced.matches && !holding && !dragging) {
-        var dt = Math.min(48, now - last);
-        markProgrammatic();
-        el.scrollLeft += (half / LOOP_MS) * dt;
-        wrapScroll(el);
-      }
-      last = now;
-      window.requestAnimationFrame(tick);
-    }
-
-    window.requestAnimationFrame(tick);
+    // Ensure the infinite loop is running.
+    play(track);
   }
 
   document.querySelectorAll("[data-marquee]").forEach(initMarquee);
