@@ -2609,6 +2609,62 @@ img {
   to { transform: scale(1.14); }
 }
 
+/* Phone only: Deroselin panel stacks — portrait on top, copy below */
+@media (max-width: 767px) {
+  .about-panel-self {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    justify-content: flex-start;
+    gap: 0.65rem;
+    min-height: 0;
+    overflow: visible;
+    padding: 0.55rem;
+  }
+
+  .about-panel-self .about-panel-stage {
+    position: relative;
+    inset: auto;
+    display: block;
+    flex: 0 0 auto;
+    width: 100%;
+    height: min(52svh, 22rem);
+    min-height: 16rem;
+    border-radius: 0.85rem;
+    overflow: hidden;
+  }
+
+  .about-panel-self .about-panel-stage::after {
+    background:
+      linear-gradient(180deg, transparent 55%, rgba(7, 9, 12, 0.28) 100%);
+  }
+
+  .about-panel-self .about-panel-tile-main {
+    position: absolute;
+    inset: 0;
+    grid-row: auto;
+    border-radius: 0.85rem;
+  }
+
+  .about-panel-self .about-panel-tile-1,
+  .about-panel-self .about-panel-tile-2,
+  .about-panel-self .about-panel-tile-3 {
+    display: none;
+  }
+
+  .about-panel-self .about-photo-gray {
+    object-position: center 18%;
+  }
+
+  .about-panel-self .about-panel-copy {
+    position: relative;
+    z-index: 2;
+    width: 100%;
+    margin: 0;
+    flex: 0 0 auto;
+  }
+}
+
 @media (min-width: 768px) {
   .about-panel {
     min-height: calc(100svh - 10rem);
