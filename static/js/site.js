@@ -25,8 +25,8 @@
 })();
 
 (function () {
+  // Same pace as the old CSS marquee (full loop ~32s). Cards drift right → left.
   var LOOP_MS = 32000;
-  var RESUME_MS = 1800;
   var DRAG_CLICK_PX = 6;
   var reduced = window.matchMedia("(prefers-reduced-motion: reduce)");
 
@@ -39,31 +39,24 @@
   function wrapScroll(el) {
     var half = loopWidth(el);
     if (half <= 0) return;
-    if (el.scrollLeft >= half) {
-      el.scrollLeft -= half;
-    } else if (el.scrollLeft < 0) {
-      el.scrollLeft += half;
-    }
+    while (el.scrollLeft >= half) el.scrollLeft -= half;
+    while (el.scrollLeft < 0) el.scrollLeft += half;
   }
 
   function initMarquee(el) {
-    var paused = false;
-    var resumeTimer = null;
+    var holding = false;
     var dragging = false;
     var moved = false;
-    var autoScrolling = false;
+    var ignoreScroll = 0;
     var pointerId = null;
     var startX = 0;
     var startScroll = 0;
     var last = performance.now();
 
-    function pause() {
-      paused = true;
-      if (resumeTimer) window.clearTimeout(resumeTimer);
-      resumeTimer = window.setTimeout(function () {
-        paused = false;
-        last = performance.now();
-      }, RESUME_MS);
+    function markProgrammatic() {
+      // scroll events can fire after scrollLeft changes; ignore those so motion
+      // is not treated as a user pause.
+      ignoreScroll = performance.now() + 50;
     }
 
     function onWheel(event) {
@@ -72,18 +65,22 @@
         : event.deltaY;
       if (!delta) return;
       event.preventDefault();
+      markProgrammatic();
       el.scrollLeft += delta;
       wrapScroll(el);
-      pause();
+      // Motion keeps going — wheel only nudges position.
     }
 
     function onPointerDown(event) {
-      // Touch/pen keep native horizontal scroll; only mouse gets drag-to-scroll.
+      holding = true;
+      last = performance.now();
+
       if (event.pointerType !== "mouse") {
-        pause();
+        // Phone: native swipe scrolls; hold pauses auto only while finger is down.
         return;
       }
       if (event.button !== 0) return;
+
       dragging = true;
       moved = false;
       pointerId = event.pointerId;
@@ -93,27 +90,28 @@
       try {
         el.setPointerCapture(pointerId);
       } catch (err) { /* ignore */ }
-      pause();
     }
 
     function onPointerMove(event) {
       if (!dragging || event.pointerId !== pointerId) return;
       var dx = event.clientX - startX;
       if (Math.abs(dx) > DRAG_CLICK_PX) moved = true;
+      markProgrammatic();
       el.scrollLeft = startScroll - dx;
       wrapScroll(el);
-      pause();
     }
 
     function onPointerUp(event) {
-      if (event.pointerId !== pointerId) return;
+      if (event.pointerType === "mouse" && event.pointerId !== pointerId) return;
+      holding = false;
       dragging = false;
       pointerId = null;
       el.classList.remove("is-dragging");
       try {
-        el.releasePointerCapture(event.pointerId);
+        if (event.pointerId != null) el.releasePointerCapture(event.pointerId);
       } catch (err) { /* ignore */ }
-      pause();
+      last = performance.now();
+      // Motion resumes immediately — scroll + motion both stay available.
     }
 
     function onClickCapture(event) {
@@ -124,9 +122,9 @@
     }
 
     function onScroll() {
-      if (autoScrolling) return;
+      if (performance.now() < ignoreScroll) return;
       wrapScroll(el);
-      pause();
+      // Do not pause here. Async scroll events from auto-motion used to kill motion.
     }
 
     el.addEventListener("wheel", onWheel, { passive: false });
@@ -139,12 +137,12 @@
 
     function tick(now) {
       var half = loopWidth(el);
-      if (half > 0 && !reduced.matches && !paused && !dragging) {
+      // Continuous right → left motion unless the user is actively holding/dragging.
+      if (half > 0 && !reduced.matches && !holding && !dragging) {
         var dt = Math.min(48, now - last);
-        autoScrolling = true;
+        markProgrammatic();
         el.scrollLeft += (half / LOOP_MS) * dt;
         wrapScroll(el);
-        autoScrolling = false;
       }
       last = now;
       window.requestAnimationFrame(tick);
