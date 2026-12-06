@@ -4,6 +4,12 @@
 {% block title %}Contact — Join Olife{% endblock %}
 {% block meta_description %}Send a message or subscribe to the Olife newsletter.{% endblock %}
 
+{% block head_extra %}
+{% if TURNSTILE_SITE_KEY %}
+<script src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>
+{% endif %}
+{% endblock %}
+
 {% block content %}
 <div class="container stack contact-page">
   <section class="contact-panel contact-panel-hero" id="judgment-free" aria-labelledby="contact-hero-title">
@@ -123,6 +129,16 @@
           <label for="message">Message</label>
           <textarea id="message" name="message" rows="5" required placeholder="Share your thoughts..."></textarea>
         </div>
+        {% if TURNSTILE_SITE_KEY %}
+        <div class="field full turnstile-wrap">
+          <div
+            class="cf-turnstile"
+            data-sitekey="{{ TURNSTILE_SITE_KEY }}"
+            data-theme="dark"
+            data-size="flexible"
+          ></div>
+        </div>
+        {% endif %}
         <button type="submit" class="btn-submit">Send Message</button>
       </form>
     </div>
@@ -152,6 +168,16 @@
           <a href="#newsletter">The Newsletter</a>
         </h2>
         <p>Subscribe for new writing and updates from Olife.</p>
+        {% if TURNSTILE_SITE_KEY %}
+        <div class="turnstile-wrap turnstile-wrap-news">
+          <div
+            class="cf-turnstile"
+            data-sitekey="{{ TURNSTILE_SITE_KEY }}"
+            data-theme="dark"
+            data-size="flexible"
+          ></div>
+        </div>
+        {% endif %}
         <div class="newsletter-row">
           <input
             type="email"

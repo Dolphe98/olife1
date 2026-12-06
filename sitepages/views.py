@@ -211,6 +211,19 @@ def about(request):
 @require_http_methods(["GET", "POST"])
 def contact(request):
     if request.method == "POST":
+        from .turnstile import turnstile_configured, verify_turnstile
+
+        token = request.POST.get("cf-turnstile-response", "")
+        remote_ip = request.META.get("HTTP_CF_CONNECTING_IP") or request.META.get(
+            "REMOTE_ADDR"
+        )
+        if turnstile_configured() and not verify_turnstile(token, remote_ip):
+            messages.error(
+                request,
+                "We could not verify this submission. Take a breath and try again.",
+            )
+            return redirect("contact")
+
         form_type = request.POST.get("form_type", "contact")
         if form_type == "newsletter" and settings.FEATURE_NEWSLETTER:
             email = (request.POST.get("email") or "").strip().lower()
@@ -244,13 +257,7 @@ def contact(request):
         messages.success(request, "Message sent. Thank you.")
         return redirect("contact")
 
-    return render(
-        request,
-        "sitepages/contact.html",
-        {
-            "recaptcha_site_key": settings.RECAPTCHA_SITE_KEY,
-        },
-    )
+    return render(request, "sitepages/contact.html")
 
 
 @require_GET

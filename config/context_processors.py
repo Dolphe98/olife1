@@ -10,4 +10,5 @@ def feature_flags(request):
         "FEATURE_NEWSLETTER": settings.FEATURE_NEWSLETTER,
         "STORE_URL": settings.STORE_URL,
         "GA4_MEASUREMENT_ID": settings.GA4_MEASUREMENT_ID,
+        "TURNSTILE_SITE_KEY": settings.TURNSTILE_SITE_KEY,
     }

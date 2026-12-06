@@ -205,6 +205,10 @@ else:
 RECAPTCHA_SITE_KEY = os.environ.get("RECAPTCHA_SITE_KEY", "")
 RECAPTCHA_SECRET_KEY = os.environ.get("RECAPTCHA_SECRET_KEY", "")
 
+# Cloudflare Turnstile (Join Us / contact bot protection)
+TURNSTILE_SITE_KEY = os.environ.get("TURNSTILE_SITE_KEY", "")
+TURNSTILE_SECRET_KEY = os.environ.get("TURNSTILE_SECRET_KEY", "")
+
 # Legacy Formspree (remove after contact migration fully live)
 FORMSPREE_ENDPOINT = os.environ.get("FORMSPREE_ENDPOINT", "")
 

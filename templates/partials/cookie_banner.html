@@ -1,0 +1,27 @@
+<aside
+  id="cookie-banner"
+  class="cookie-banner"
+  hidden
+  role="dialog"
+  aria-labelledby="cookie-banner-title"
+  aria-describedby="cookie-banner-copy"
+>
+  <div class="cookie-banner-inner">
+    <div class="cookie-banner-text">
+      <p id="cookie-banner-title" class="cookie-banner-title">A quiet note on cookies</p>
+      <p id="cookie-banner-copy" class="cookie-banner-copy">
+        We keep a few cookies so the site can remember your session and stay secure.
+        Analytics is optional — only if you want us to see which pages people sit with.
+        <a href="{% url 'privacy' %}#cookies">Read the cookies note</a>.
+      </p>
+    </div>
+    <div class="cookie-banner-actions">
+      <button type="button" class="cookie-btn cookie-btn-essential" data-consent="essential">
+        Essential only
+      </button>
+      <button type="button" class="cookie-btn cookie-btn-accept" data-consent="analytics">
+        Accept analytics
+      </button>
+    </div>
+  </div>
+</aside>

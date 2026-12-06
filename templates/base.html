@@ -13,12 +13,20 @@
   <link rel="icon" href="{% static 'images/favicon.png' %}" type="image/png">
   <link rel="stylesheet" href="{% static 'css/site.css' %}">
   {% if FEATURE_GA4 and GA4_MEASUREMENT_ID %}
-  <script async src="https://www.googletagmanager.com/gtag/js?id={{ GA4_MEASUREMENT_ID }}"></script>
   <script>
+    window.__OLIFE_GA4_ID = "{{ GA4_MEASUREMENT_ID }}";
     window.dataLayer = window.dataLayer || [];
     function gtag(){dataLayer.push(arguments);}
-    gtag('js', new Date());
-    gtag('config', '{{ GA4_MEASUREMENT_ID }}');
+    window.__olifeLoadGa4 = function () {
+      if (window.__olifeGa4Loaded || !window.__OLIFE_GA4_ID) return;
+      window.__olifeGa4Loaded = true;
+      var s = document.createElement("script");
+      s.async = true;
+      s.src = "https://www.googletagmanager.com/gtag/js?id=" + window.__OLIFE_GA4_ID;
+      document.head.appendChild(s);
+      gtag("js", new Date());
+      gtag("config", window.__OLIFE_GA4_ID);
+    };
   </script>
   {% endif %}
   {% block head_extra %}{% endblock %}
@@ -28,6 +36,7 @@
   <main>
     {% block content %}{% endblock %}
   </main>
+  {% include "partials/cookie_banner.html" %}
   <script src="{% static 'js/site.js' %}"></script>
   {% block scripts %}{% endblock %}
 </body>

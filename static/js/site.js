@@ -417,3 +417,52 @@
 
   renderRows();
 })();
+
+(function () {
+  var COOKIE_NAME = "olife_consent";
+  var COOKIE_MAX_AGE = 60 * 60 * 24 * 180; // ~6 months
+  var banner = document.getElementById("cookie-banner");
+
+  function readConsent() {
+    var parts = ("; " + document.cookie).split("; " + COOKIE_NAME + "=");
+    if (parts.length < 2) return "";
+    return decodeURIComponent(parts.pop().split(";").shift() || "");
+  }
+
+  function writeConsent(value) {
+    var secure = location.protocol === "https:" ? "; Secure" : "";
+    document.cookie =
+      COOKIE_NAME +
+      "=" +
+      encodeURIComponent(value) +
+      "; Path=/; Max-Age=" +
+      COOKIE_MAX_AGE +
+      "; SameSite=Lax" +
+      secure;
+  }
+
+  function applyConsent(value) {
+    if (value === "analytics" && typeof window.__olifeLoadGa4 === "function") {
+      window.__olifeLoadGa4();
+    }
+  }
+
+  var existing = readConsent();
+  if (existing === "analytics" || existing === "essential") {
+    applyConsent(existing);
+    if (banner) banner.hidden = true;
+    return;
+  }
+
+  if (banner) {
+    banner.hidden = false;
+    banner.querySelectorAll("[data-consent]").forEach(function (btn) {
+      btn.addEventListener("click", function () {
+        var choice = btn.getAttribute("data-consent") || "essential";
+        writeConsent(choice);
+        applyConsent(choice);
+        banner.hidden = true;
+      });
+    });
+  }
+})();
