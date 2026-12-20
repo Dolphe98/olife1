@@ -114,7 +114,7 @@ POSTS = [
 <p>Because of this massive, multiplying structure inside our heads, our minds can never just sit still. We lose the ability to remain in a still, empty state because there are simply too many variables constantly interacting.</p>
 <p>So here is what we are really looking at:</p>
 <p class="highlight">With an equation this tangled running in the background of our minds… will we ever be able to think clearly?</p>
-<div class="continued"><p>Will be continued …</p></div>
+<div class="continued"><p>To be continued …</p></div>
 """,
     },
     {
@@ -234,7 +234,43 @@ POSTS = [
 class Command(BaseCommand):
     help = "Seed Olife blog posts and fragments from the React site content."
 
+    def add_arguments(self, parser):
+        parser.add_argument(
+            "--post-id",
+            type=int,
+            default=None,
+            help="Seed only the single post with this ID (leaves fragments and other posts untouched).",
+        )
+
     def handle(self, *args, **options):
+        post_id = options.get("post_id")
+        if post_id is not None:
+            matches = [item for item in POSTS if item["id"] == post_id]
+            if not matches:
+                self.stderr.write(self.style.ERROR(f"No seed post found with id={post_id}."))
+                return
+            item = matches[0]
+            Post.objects.update_or_create(
+                pk=item["id"],
+                defaults={
+                    "title": item["title"],
+                    "episode": item["episode"],
+                    "excerpt": item["excerpt"],
+                    "date_display": item["date_display"],
+                    "image": item["image"],
+                    "seo_title": item["seo_title"],
+                    "seo_description": item["seo_description"],
+                    "seo_keywords": item["seo_keywords"],
+                    "content_html": item["content_html"].strip(),
+                    "sort_order": item["sort_order"],
+                    "is_published": True,
+                },
+            )
+            self.stdout.write(
+                self.style.SUCCESS(f"Seeded post id={post_id}: {item['title']}")
+            )
+            return
+
         for item in FRAGMENTS:
             Fragment.objects.update_or_create(
                 pk=item["id"],
